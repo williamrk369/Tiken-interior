@@ -13,9 +13,9 @@ smile is wide open. The model was built from the written spec and the front refe
 
 | File | What it is |
 |---|---|
-| `export/footballer_bust.glb` | Self-contained glTF 2.0 binary with the textures embedded. Units are **metres**, as glTF requires (0.59 m tall). |
-| `export/footballer_bust.fbx` | FBX in **centimetres**. Textures are referenced from `export/textures/`. |
-| `export/footballer_bust.obj` + `.mtl` | OBJ in **centimetres**, with PBR MTL extensions (`map_Pr`, `norm`). Textures are in `export/textures/`. |
+| `export/footballer_bust.glb` (27 MB) | Self-contained glTF 2.0 binary with the textures embedded. Units are **metres**, as glTF requires (0.59 m tall). |
+| `export/footballer_bust.fbx` (14 MB) | FBX in **centimetres**. Textures are referenced from `export/textures/`. |
+| `export/footballer_bust.obj` + `.mtl` (24 MB) | OBJ in **centimetres**, with PBR MTL extensions (`map_Pr`, `norm`). Textures are in `export/textures/`. |
 | `export/textures/` | 4096² maps: `basecolor` (sRGB), `normal` (OpenGL / +Y tangent space), `orm` (R = ambient occlusion, G = roughness, B = metallic), plus separate `roughness` and `ao` |
 | `viewer.html` | Browser viewer built on three.js. Run `python3 -m http.server` in this folder, then open `http://localhost:8000/viewer.html` |
 | `renders/` | Cycles renders of the exported GLB |
@@ -25,7 +25,7 @@ smile is wide open. The model was built from the written spec and the front refe
 
 - **One watertight shell**: every edge is shared by exactly 2 faces, with no boundary edges and no loose parts.
   The bottom cut is a flat cap at Y = 0. It can be 3D-printed as is.
-- **All quads**: about 150k faces with an even edge length of about 2.3 mm. Finer detail than that (pores, stubble,
+- **All quads**: 154,169 quads (308k triangles once triangulated), with an even edge length of about 2.3 mm. Finer detail than that (pores, stubble,
   knit, hair strands, the print edges) is in the normal map.
 - Four material slots (`Skin`, `Jersey`, `Teeth`, `Base`) share one UV layout and one texture set. In Blender, the Skin
   slot has subsurface scattering and the Jersey slot has sheen. Engines that cannot use those settings still get
@@ -43,7 +43,8 @@ In the OBJ, FBX and glTF exports the origin is the bottom-centre of the cut. **+
 | Height 59 cm | 59.0 cm |
 | Width at the bottom cut 60 cm | 60.2 cm |
 | Depth 28 cm | 27.6 cm |
-| Shoulders 50 cm at Y = 21 | ≈ 51 cm over the shirt |
+| Shoulders 50 cm at Y = 21 | 51.3 cm over the shirt |
+| Chest depth 24 cm | 23.5 cm |
 | Head 23.5 cm chin→skull, 20 cm long | 23.5 cm, 19.2 cm |
 | Head tilted back 40°, no turn or roll | 40° (the head and neck bones together) |
 | Nose tip Y = 50 · chin Y = 40.5, Z = +9 · ears Y = 42–46, X = ±9.5 | 50.2 · 40.4, Z = +8.5 · centred at Y ≈ 44.5, X = ±8.9 |

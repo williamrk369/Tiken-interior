@@ -1,0 +1,74 @@
+# Blender 5.3.0 MTL File: 'footballer_bust.blend'
+# www.blender.org
+
+newmtl Base
+Kd 0.030000 0.030000 0.032000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.800000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+
+newmtl Jersey
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.150000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd textures/footballer_bust_basecolor.jpg
+map_Bump -bm 1.000000 textures/footballer_bust_normal.png
+norm textures/footballer_bust_normal.png
+map_Pr textures/footballer_bust_roughness.jpg
+map_Ka textures/footballer_bust_ao.jpg
+
+newmtl Skin
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd textures/footballer_bust_basecolor.jpg
+map_Bump -bm 1.000000 textures/footballer_bust_normal.png
+norm textures/footballer_bust_normal.png
+map_Pr textures/footballer_bust_roughness.jpg
+map_Ka textures/footballer_bust_ao.jpg
+
+newmtl Teeth
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd textures/footballer_bust_basecolor.jpg
+map_Bump -bm 1.000000 textures/footballer_bust_normal.png
+norm textures/footballer_bust_normal.png
+map_Pr textures/footballer_bust_roughness.jpg
+map_Ka textures/footballer_bust_ao.jpg
