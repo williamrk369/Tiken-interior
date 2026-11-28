@@ -193,7 +193,7 @@ albedo[sel] = np.clip(col, 0, 1)
 
 # ---------------------------------------------------------------- roughness
 rough = np.full((S, S), 0.48, np.float32)
-rr = 0.56 + 0.08 * (fine - 0.5) - 0.17 * sweat
+rr = 0.60 + 0.08 * (fine - 0.5) - 0.15 * sweat
 rr = rr * (1 - hmix) + (0.34 + 0.12 * strand) * hmix
 rr = np.where(lips, 0.36, rr)
 rr = np.where(mouth_in, 0.22, rr)

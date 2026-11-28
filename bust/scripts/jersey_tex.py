@@ -19,7 +19,7 @@ NPZ, DEC, OUT = sys.argv[1:4]
 S = 8192
 PPC = 60.0
 
-RED = T.srgb_to_lin(np.array([156, 19, 33]) / 255.0)
+RED = T.srgb_to_lin(np.array([148, 14, 28]) / 255.0)
 TEAL = T.srgb_to_lin(np.array([22, 128, 116]) / 255.0)
 TRIM_RED = T.srgb_to_lin(np.array([150, 18, 30]) / 255.0)
 

@@ -33,7 +33,7 @@ U.setup_studio(sc, center=(0, 0, 0.30), world=0.10)
 U.setup_cycles(sc, samples=samples)
 sc.view_settings.view_transform = "Standard"
 sc.view_settings.look = "None"
-sc.view_settings.exposure = -0.35
+sc.view_settings.exposure = -0.6
 # backdrop
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0))
 floor = bpy.context.active_object

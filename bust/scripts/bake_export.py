@@ -102,7 +102,7 @@ for p in jersey.data.polygons:
     if all(uvs[li].uv.length < 1e-6 for li in p.loop_indices):
         p.material_index = 1
 armband.data.materials.append(flat_source("src_armband", (0.80, 0.80, 0.78), 0.58, bump_scale=900, bump_dist=0.00015))
-teeth.data.materials.append(flat_source("src_teeth", (0.80, 0.78, 0.70), 0.16))
+teeth.data.materials.append(flat_source("src_teeth", (0.82, 0.80, 0.73), 0.32))
 for o in srcs:
     for p in o.data.polygons:
         p.use_smooth = True
@@ -393,8 +393,8 @@ def final_material(name, sss=0.0, sheen=0.0, coat=0.0):
 
 
 uni.data.materials.append(final_material("Skin", sss=0.22))
-uni.data.materials.append(final_material("Jersey", sheen=0.35))
-uni.data.materials.append(final_material("Teeth", coat=0.3))
+uni.data.materials.append(final_material("Jersey", sheen=0.15))
+uni.data.materials.append(final_material("Teeth"))
 base_m = bpy.data.materials.new("Base")
 base_m.use_nodes = True
 base_m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.03, 0.03, 0.032, 1)
