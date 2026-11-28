@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footballer Bust Viewer</title>
+<style>
+  :root { --bg: #1d1e22; --fg: #e9e7e3; --muted: #9a9890; }
+  @media (prefers-color-scheme: light) { :root { --bg: #e9e8e4; --fg: #1d1e22; --muted: #5d5b56; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #c { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; left: 16px; top: 14px; right: 16px; pointer-events: none; }
+  #hud h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+  #hud p { margin: 0; color: var(--muted); }
+  #views { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+  #views button { background: rgba(127,127,127,.18); color: var(--fg); border: 1px solid rgba(127,127,127,.35);
+    border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  #views button:hover { background: rgba(127,127,127,.3); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <h1>Footballer bust</h1>
+  <p id="stats">Loading export/footballer_bust.glb …</p>
+</div>
+<div id="views">
+  <button data-v="front">Front</button><button data-v="left">Left</button>
+  <button data-v="right">Right</button><button data-v="back">Back</button><button data-v="face">Face</button>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.8, 1.4, 1.2); scene.add(key);
+const rim = new THREE.DirectionalLight(0xfff1e0, 1.2); rim.position.set(-0.6, 1.0, -1.2); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.30, 0);
+controls.enableDamping = true;
+const views = {
+  front: [0, 0.32, 1.65], back: [0, 0.32, -1.65], left: [1.65, 0.32, 0], right: [-1.65, 0.32, 0],
+  face: [0, 0.95, 0.75],
+};
+function go(v) {
+  camera.position.set(...views[v]);
+  controls.target.set(0, v === "face" ? 0.48 : 0.30, v === "face" ? 0.04 : 0);
+  controls.update();
+}
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => go(b.dataset.v));
+go("front");
+
+new GLTFLoader().load("export/footballer_bust.glb", (g) => {
+  scene.add(g.scene);
+  let tris = 0;
+  g.scene.traverse(o => { if (o.isMesh) tris += o.geometry.index ? o.geometry.index.count / 3 : 0; });
+  const s = new THREE.Box3().setFromObject(g.scene).getSize(new THREE.Vector3()).multiplyScalar(100);
+  document.getElementById("stats").textContent =
+    `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} cm (W × H × D) · ${tris.toLocaleString()} triangles`;
+}, undefined, (e) => {
+  document.getElementById("stats").textContent =
+    "Could not load the model. Serve this folder over HTTP (e.g. python3 -m http.server) and reload.";
+  console.error(e);
+});
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
