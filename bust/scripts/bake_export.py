@@ -119,6 +119,7 @@ bpy.ops.object.join()
 uni = bpy.context.active_object
 uni.name = NAME
 uni.data.materials.clear()
+uni.vertex_groups.clear()  # leftover "jersey" group from the body (weights of 1.0000001 fail mesh.validate)
 for a in list(uni.data.uv_layers):
     uni.data.uv_layers.remove(a)
 log("joined faces", len(uni.data.polygons))
