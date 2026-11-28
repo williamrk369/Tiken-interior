@@ -224,42 +224,42 @@ for p in uni.data.polygons:
 log("regions", np.bincount(region, minlength=5))
 
 # ---------------------------------------------------------------- UV unwrap
-# Smart-project a smoothed twin (voxel normals are noisy -> confetti islands), turn its islands
-# into seams on the real mesh, then do an angle-based unwrap + pack there.
+# Smart-project a smoothed twin (the voxel surface's normals are noisy -> confetti islands) and copy its
+# UVs loop-for-loop. Projection UVs cannot fold over themselves the way an angle-based unwrap can in deep
+# areas such as the mouth.
 twin = uni.copy()
 twin.data = uni.data.copy()
 sc.collection.objects.link(twin)
 m = twin.modifiers.new("relax", "SMOOTH")
 m.factor = 1.0
-m.iterations = 40
+m.iterations = 30
 select_only([twin])
 bpy.ops.object.modifier_apply(modifier="relax")
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(angle_limit=1.2, island_margin=0.002, area_weight=0.0, correct_aspect=True)
-bpy.ops.uv.select_all(action="SELECT")
-bpy.ops.uv.seams_from_islands(mark_seams=True)
+bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.003, area_weight=0.0, correct_aspect=True)
 bpy.ops.object.mode_set(mode="OBJECT")
-seam = np.zeros(len(twin.data.edges), bool)
-twin.data.edges.foreach_get("use_seam", seam)
+uvbuf = np.zeros(len(twin.data.loops) * 2, np.float32)
+twin.data.uv_layers[0].data.foreach_get("uv", uvbuf)
 bpy.data.objects.remove(twin, do_unlink=True)
-uni.data.edges.foreach_set("use_seam", seam)
+uvl = uni.data.uv_layers.new(name="UVMap")
+uvl.data.foreach_set("uv", uvbuf)
 select_only([uni])
 bpy.ops.object.mode_set(mode="EDIT")
-bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.unwrap(method="ANGLE_BASED", fill_holes=True, correct_aspect=True, margin=0.002)
-bpy.ops.uv.select_all(action="SELECT")
-bpy.ops.uv.pack_islands(rotate=True, margin=0.0025)
+bpy.ops.mesh.select_all(action="DESELECT")
+bpy.ops.uv.select_all(action="DESELECT")
+bpy.ops.uv.select_overlap()
 bpy.ops.object.mode_set(mode="OBJECT")
-log("unwrapped, seams", int(seam.sum()))
+n_over = sum(1 for p in uni.data.polygons if p.select)
+log("unwrapped; faces in overlapping UV regions:", n_over)
 
 # ---------------------------------------------------------------- bake
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.render.bake.use_selected_to_active = True
 sc.render.bake.use_cage = False
-sc.render.bake.cage_extrusion = 0.004
-sc.render.bake.max_ray_distance = 0.012
+sc.render.bake.cage_extrusion = 0.0018
+sc.render.bake.max_ray_distance = 0.010
 sc.render.bake.margin = 24
 sc.render.bake.margin_type = "EXTEND"
 

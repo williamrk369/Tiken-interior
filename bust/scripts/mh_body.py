@@ -74,7 +74,7 @@ EXPRESSION = {  # expression unit : weight  (units/caucasian/<name>.target.gz)
     "eye-right-slit": 0.35,
     "mouth-open": 0.22,
     "mouth-corner-puller": 1.0,
-    "mouth-upward-retraction": 0.90,
+    "mouth-upward-retraction": 0.55,
     "mouth-part-later": 0.20,
     "mouth-retraction": 0.25,
     "nose-left-elevation": 0.25,

@@ -25,7 +25,7 @@ S = 4096
 HAIR_DISP_MAX = 3.6  # cm (rest/MakeHuman scale)
 
 # target skin albedo (sRGB) – olive / tanned Mediterranean
-SKIN_TARGET = np.array([160, 108, 77]) / 255.0
+SKIN_TARGET = np.array([150, 104, 80]) / 255.0
 HAIR_COL = T.srgb_to_lin(np.array([24, 17, 13]) / 255.0)
 HAIR_HI = T.srgb_to_lin(np.array([52, 38, 28]) / 255.0)
 STUBBLE_COL = T.srgb_to_lin(np.array([40, 33, 30]) / 255.0)
@@ -157,6 +157,15 @@ for sgn in (-1, 1):
 
 # ---------------------------------------------------------------- compose albedo
 col = A.copy()
+# closed lids: replace the source texture's painted eye detail with plain lid skin
+eye_r = np.sqrt(((ax - EX) / 1.9) ** 2 + ((y + 0.25) / 1.05) ** 2)
+lid = (1 - T.smoothstep(0.75, 1.0, eye_r)) * (z > -1.0)
+lid_col = tgt * np.array([0.93, 0.86, 0.84])
+col = col * (1 - lid[:, None]) + lid_col[None] * lid[:, None]
+# clamp saturated red spots (nostril / lip-corner paint in the source) outside the lips and mouth
+sat = (col[:, 0] - col[:, 1]) / (col[:, 0] + 1e-4)
+redfix = T.smoothstep(0.62, 0.80, sat) * (~lips) * (~mouth_in)
+col = col * (1 - redfix[:, None]) + (tgt * 0.8)[None] * redfix[:, None]
 # subtle mottling and warmth
 mott = T.fbm(q, 0.9, 3, seed=61)
 col *= (0.92 + 0.16 * mott)[:, None]
@@ -184,11 +193,11 @@ albedo[sel] = np.clip(col, 0, 1)
 
 # ---------------------------------------------------------------- roughness
 rough = np.full((S, S), 0.48, np.float32)
-rr = 0.47 + 0.08 * (fine - 0.5) - 0.20 * sweat
-rr = rr * (1 - hmix) + (0.30 + 0.12 * strand) * hmix
+rr = 0.56 + 0.08 * (fine - 0.5) - 0.17 * sweat
+rr = rr * (1 - hmix) + (0.34 + 0.12 * strand) * hmix
 rr = np.where(lips, 0.36, rr)
 rr = np.where(mouth_in, 0.22, rr)
-rr = rr * (1 - droplet) + 0.06 * droplet
+rr = rr * (1 - droplet) + 0.14 * droplet
 rough[sel] = np.clip(rr, 0.04, 1)
 
 # ---------------------------------------------------------------- micro height
