@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Thoubal Bazar 2.5D Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, clear town map you can hold and turn, like a printed bazaar guide.
+   IDEA: a hand-tinted 2.5D model of Thoubal Bazar, with the real NH-102 and Thoubal River.
+   PICTURE: the full-screen map itself; tin-roof blues and reds, paddy greens, golden highway.
+   COLOUR and TYPE: tin-roof blue #2f6fd0 lead, NH gold #f7c948 support, market red #e2574c accent; Mukta.
+   LAYOUT: map fills the screen; search card top-left, controls on the right, place card at the bottom. */
+:root{color-scheme:light dark;--bg:#cfe3b8;--card:light-dark(rgba(255,255,255,.94),rgba(24,30,38,.92));--ink:light-dark(#1d2733,#eef2f6);--mute:light-dark(#5b6470,#a9b3be);--line:light-dark(#e2e5e9,#36404c);--blue:#2f6fd0;--gold:#f7c948;--red:#e2574c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:linear-gradient(#e7f2fb,#cfe3b8);color:var(--ink);font:16px/1.45 Mukta,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;touch-action:none}
+#map canvas{display:block;width:100%;height:100%;cursor:grab}
+#map canvas:active{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:inherit;border:0;margin:0;transition:opacity .18s;will-change:transform}
+.lbl.hide{opacity:0;pointer-events:none!important}
+.pin{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:0;background:none;color:#1d2733;cursor:pointer}
+.pin .ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);flex:none}
+.pin svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin .tx{font-size:14px;font-weight:700;line-height:1;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+.pin.sel .ic{transform:scale(1.18);box-shadow:0 0 0 4px rgba(255,255,255,.7),0 3px 10px rgba(0,0,0,.35)}
+.pin:focus-visible .ic{outline:3px solid var(--blue);outline-offset:2px}
+.area{pointer-events:auto;background:none;cursor:pointer;font-size:17px;font-weight:700;color:#4a3f35;opacity:.85;text-shadow:0 0 3px #fff,0 0 4px #fff,0 0 8px #fff}
+.road{background:var(--gold);color:#3b2d05;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;border:1.5px solid #cf9417}
+.river{color:#1f6fb0;font-style:italic;font-weight:600;font-size:15px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+
+.ui{position:fixed;z-index:2}
+.panel{background:var(--card);border-radius:16px;box-shadow:0 6px 24px rgba(20,40,60,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.search{top:max(12px,env(safe-area-inset-top));left:12px;width:min(360px,calc(100vw - 88px));padding:12px 14px}
+.search h1{margin:0;font-size:22px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.search p{margin:2px 0 10px;font-size:14px;color:var(--mute)}
+.field{position:relative}
+.field svg{position:absolute;left:11px;top:50%;width:18px;height:18px;transform:translateY(-50%);stroke:var(--mute);fill:none;stroke-width:2}
+#q{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#f5f7f9,#1b222b);color:var(--ink);font:inherit;font-size:16px;padding:0 12px 0 36px}
+#q:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,208,.2)}
+#results{list-style:none;margin:8px 0 0;padding:0;max-height:min(50vh,360px);overflow:auto}
+#results button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#results button:hover,#results button:focus-visible{background:light-dark(#eef3fb,#26303c);outline:none}
+#results small{margin-left:auto;color:var(--mute);font-size:13px}
+#results .empty{padding:10px 8px;color:var(--mute);font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px #fff}
+details{margin-top:10px;font-size:14px;color:var(--mute)}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:28px}
+details p{margin:6px 0 0;color:var(--mute)}
+
+.tools{top:max(12px,env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:8px}
+.grp{display:flex;flex-direction:column;overflow:hidden}
+.grp button+button{border-top:1px solid var(--line)}
+.tools button{width:48px;height:46px;display:grid;place-items:center;border:0;background:none;color:var(--ink);font:700 15px/1 Mukta,system-ui,sans-serif;cursor:pointer}
+.tools button:hover{background:light-dark(#eef3fb,#26303c)}
+.tools button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#north{width:48px;height:48px;border-radius:50%}
+#needle{display:block;width:26px;height:26px;transition:transform .05s}
+#tilt span{font-size:14px}
+
+#card{left:12px;bottom:max(12px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));padding:14px 16px 16px}
+#card[hidden]{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+#c-name{margin:2px 40px 4px 0;font-size:24px;line-height:1.1}
+#c-desc{margin:0 0 8px;font-size:16px}
+#c-meta{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.cardrow{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#c-close{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:26px;line-height:1;cursor:pointer}
+#c-close:focus-visible{outline:3px solid var(--blue)}
+
+.legend{right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:10px 12px;font-size:13px;display:grid;grid-template-columns:auto auto;gap:4px 14px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.attr{left:50%;transform:translateX(-50%);bottom:max(4px,env(safe-area-inset-bottom));font-size:13px;color:#2f3a2a;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none}
+#hint{left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;font-size:15px;text-align:center;pointer-events:none;transition:opacity .5s}
+#hint.gone{opacity:0}
+body:not(.ready) #hint{opacity:1}
+
+@media (max-width:700px){
+  .legend{display:none}
+  .attr{left:12px;transform:none;font-size:11px;white-space:normal;max-width:60vw}
+  .search{padding:10px 12px}.search h1{font-size:20px}
+  #card{bottom:max(28px,env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.lbl,#hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Interactive 2.5D map of Thoubal Bazar, Manipur"></div>
+<div id="labels"></div>
+
+<section class="ui panel search">
+  <h1>Thoubal Bazar</h1>
+  <p>Thoubal, Manipur · 2.5D town map</p>
+  <div class="field">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search places" autocomplete="off" aria-label="Search places on the map">
+  </div>
+  <ul id="results" hidden></ul>
+  <details>
+    <summary>About this area</summary>
+    <p>Thoubal is the headquarters of Thoubal district, about 22 km south-east of Imphal. The main market (keithel) sits on the bank of the Thoubal River, where NH-102 (the Imphal–Moreh Indo-Myanmar Road) crosses it, and is the trading hub for the surrounding villages: daily produce, fish, handloom and handicrafts.</p>
+    <p>Roads and river are real OpenStreetMap data. Most houses are generated along the real streets to show the density in the satellite view, so they are not surveyed footprints. Landmarks are placed from your Apple and Google Maps screenshots.</p>
+  </details>
+</section>
+
+<nav class="ui tools" aria-label="Map controls">
+  <button id="north" class="panel" type="button" title="Face north" aria-label="Face north">
+    <svg id="needle" viewBox="0 0 26 26"><path d="M13 2 17 13H9z" fill="#e2574c" stroke="none"/><path d="M13 24 9 13h8z" fill="#9aa4ae" stroke="none"/><text x="13" y="16.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg>
+  </button>
+  <div class="grp panel">
+    <button id="zin" type="button" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="zout" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div class="grp panel">
+    <button id="rl" type="button" title="Rotate left (Q)" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1.2-7.6L4 10"/></svg></button>
+    <button id="rr" type="button" title="Rotate right (E)" aria-label="Rotate right"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M18.5 15a7 7 0 1 1-1.2-7.6L20 10"/></svg></button>
+    <button id="tilt" type="button" title="Switch between flat 2D and tilted 2.5D" aria-label="Toggle tilt" aria-pressed="true"><span>2D</span></button>
+  </div>
+  <div class="grp panel">
+    <button id="home" type="button" title="Back to the bazar" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg></button>
+  </div>
+</nav>
+
+<section id="card" class="ui panel" hidden aria-live="polite">
+  <button id="c-close" type="button" aria-label="Close">×</button>
+  <span id="c-cat" class="chip"></span>
+  <h2 id="c-name"></h2>
+  <p id="c-desc"></p>
+  <p id="c-meta"></p>
+  <div class="cardrow"><a id="c-link" class="btn" href="#" target="_blank" rel="noopener">Open in Google Maps</a></div>
+</section>
+
+<div class="ui panel legend" aria-label="Legend">
+  <span><i style="background:#f7c948"></i>NH-102</span><span><i style="background:#3f98d9"></i>Thoubal River</span>
+  <span><i style="background:#3a6fc4"></i>Tin-roof homes</span><span><i style="background:#e9e5dc;border:1px solid #bbb"></i>Shops, RCC</span>
+  <span><i style="background:#2f6fd0"></i>Bazar hall</span><span><i style="background:#b4d688"></i>Paddy fields</span>
+</div>
+<div class="ui attr">Roads &amp; river © OpenStreetMap contributors · houses illustrative</div>
+<div id="hint" class="ui panel">Drag to move · right-drag or two fingers to rotate and tilt<br>Scroll or pinch to zoom · tap a pin for details</div>
+
+<script src="map.bundle.js"></script>
+</body>
+</html>
