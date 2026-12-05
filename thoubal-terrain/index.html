@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thoubal Bazar Terrain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact digital cartography; a studio terrain model, not a game.
+   IDEA: a cut block of the Thoubal valley floor on a light studio table.
+   PICTURE: the terrain block itself, filling the screen at a 55° oblique view.
+   COLOUR and TYPE: olive plains #a5ac80, forest #66775a, river #7f9cb0, warm stone ground #ecebe6; Inter Tight.
+   LAYOUT: model full-bleed; a slim zone panel on the left, three quiet controls bottom-right. */
+:root{color-scheme:light;--bg1:#f1f0eb;--bg2:#e2e0d9;--ink:#23261f;--mute:#6c6f66;--line:rgba(35,38,31,.12);--card:rgba(250,249,245,.88)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--bg1),var(--bg2));color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#status{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute)}
+.ui{position:fixed;z-index:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header{left:20px;top:18px;pointer-events:none}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+#side{left:20px;top:82px;width:280px;padding:8px}
+#zones{list-style:none;margin:0;padding:0}
+#zones button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#zones button.hot,#zones button:hover{background:rgba(35,38,31,.06)}
+#zones button[aria-pressed=true]{background:rgba(35,38,31,.1);font-weight:600}
+#zones button:focus-visible{outline:2px solid #4c6a86;outline-offset:-2px}
+#zones small{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+#card{left:20px;bottom:20px;width:320px;padding:16px 18px 18px}
+#card[hidden]{display:none}
+#card h2{margin:0 36px 4px 0;font-size:20px;line-height:1.15;font-weight:600}
+#card p{margin:0 0 10px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:0 0 12px}
+.facts dt{color:var(--mute);font-size:13px}.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:grid;grid-template-columns:72px 1fr 40px;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.bar i{display:block;height:6px;border-radius:3px;background:#8b9670}
+.bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+#c-places{margin-top:10px!important;font-size:13px}
+#c-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+#c-close:focus-visible{outline:2px solid #4c6a86}
+.ctrl{right:20px;bottom:20px;display:flex;align-items:center;gap:6px;padding:6px}
+.ctrl button{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.ctrl button:hover,.ctrl button[aria-pressed=true]{background:rgba(35,38,31,.08)}
+.ctrl button:focus-visible{outline:2px solid #4c6a86}
+.ctrl label{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;color:var(--mute);white-space:nowrap}
+#exag{width:110px;accent-color:#4c6a86}
+#exag-v{min-width:2.4em;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.attr{left:50%;transform:translateX(-50%);bottom:6px;font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:none}
+#tip{position:fixed;left:0;top:0;z-index:3;padding:4px 9px;border-radius:7px;background:rgba(35,38,31,.86);color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
+#tip[hidden]{display:none}
+body.preview .ui,body.preview #tip{display:none!important}
+@media (max-width:760px){
+  header{left:14px;top:12px}h1{font-size:18px}
+  #side{top:auto;bottom:74px;left:10px;right:10px;width:auto;padding:4px;overflow-x:auto}
+  #zones{display:flex;gap:4px}#zones button{min-height:40px;white-space:nowrap}#zones small{display:none}
+  #card{left:10px;right:10px;width:auto;bottom:130px}
+  .ctrl{left:10px;right:10px;bottom:14px;justify-content:space-between}#exag{width:80px}
+  .attr{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="3D terrain model of Thoubal Bazar, Manipur"></div>
+<div id="status">Loading terrain…</div>
+
+<header class="ui">
+  <h1>Thoubal Bazar, Manipur</h1>
+  <p>Valley floor, 774–781 m · <span id="scale-note">vertical scale ×6</span></p>
+</header>
+
+<nav id="side" class="ui panel" aria-label="Zones"><ul id="zones"></ul></nav>
+
+<section id="card" class="ui panel" hidden aria-live="polite">
+  <button id="c-close" type="button" aria-label="Close">×</button>
+  <h2 id="c-name"></h2>
+  <p id="c-desc"></p>
+  <dl class="facts"><dt>Area</dt><dt>Ground elevation</dt><dd id="c-area"></dd><dd id="c-elev"></dd></dl>
+  <div id="c-cover"></div>
+  <p id="c-places"></p>
+</section>
+
+<div class="ui panel ctrl">
+  <label for="exag">Relief <input id="exag" type="range" min="1" max="12" step="1" value="6"><span id="exag-v">×6</span></label>
+  <button id="colour" type="button" aria-pressed="false">Zone colours</button>
+  <button id="reset" type="button">Reset view</button>
+</div>
+<div class="ui attr">Elevation: Copernicus GLO-30 · Land cover: ESA WorldCover 2021 (CC BY 4.0) · Roads, river: © OpenStreetMap contributors</div>
+<div id="tip" hidden></div>
+
+<script src="terrain.glb.js"></script>
+<script src="viewer.bundle.js"></script>
+</body>
+</html>

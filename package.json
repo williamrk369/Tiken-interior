@@ -6,7 +6,8 @@
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=dist/room.bundle.js",
     "watch": "esbuild src/main.js --bundle --format=iife --outfile=dist/room.bundle.js --watch",
-    "build:map": "python3 thoubal-map/build_data.py && esbuild thoubal-map/src/map.js --bundle --minify --format=iife --target=es2019 --outfile=thoubal-map/map.bundle.js"
+    "build:map": "python3 thoubal-map/build_data.py && esbuild thoubal-map/src/map.js --bundle --minify --format=iife --target=es2019 --outfile=thoubal-map/map.bundle.js",
+    "build:terrain": "python3 thoubal-terrain/build_terrain.py && esbuild thoubal-terrain/src/viewer.js --bundle --minify --format=iife --target=es2019 --outfile=thoubal-terrain/viewer.bundle.js"
   },
   "dependencies": {
     "three": "0.160.0"
