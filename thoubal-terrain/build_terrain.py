@@ -25,7 +25,7 @@ X0, X1, Z0, Z1 = -704.0, 832.0, -1200.0, 1104.0
 STEP = 8.0
 H0 = 770.0           # y = 0 is 770 m above sea level
 EXAG = 6.0           # default vertical exaggeration (stored as root scale)
-BASE_Y = -7.0        # bottom of the map block (true metres)
+BASE_Y = -12.0       # bottom of the map block (true metres)
 RIVER_HW, BANK = 17.0, 16.0
 
 xs = np.arange(X0, X1 + 0.1, STEP)
@@ -487,7 +487,7 @@ lines_grp = glb.group("ZoneBoundaries", line_nodes)
 root = glb.group("ThoubalTerrain", [zones_grp, river_node, road_node, lines_grp, base_node], scale=[1, EXAG, 1],
                  extras={"exaggeration": EXAG, "origin": {"lat": LAT0, "lon": LON0, "elev_m": H0},
                          "axes": "x east, y up (m above 770 m MSL), z south; metres",
-                         "extent_m": [X0, X1, Z0, Z1]})
+                         "extent_m": [X0, X1, Z0, Z1], "base_y": BASE_Y})
 meta = {
     "title": "Thoubal Bazar, Manipur — terrain model",
     "zones": [{k: z[k] for k in ("id", "name", "desc", "places", "area_ha", "elev_m", "cover_pct", "center", "bbox")} for z in zones],

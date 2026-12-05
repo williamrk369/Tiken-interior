@@ -40,19 +40,20 @@ const b64 = window.TERRAIN_GLB;
 const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 new GLTFLoader().parse(bytes.buffer, '', (gltf) => init(gltf), (e) => { $('#status').textContent = 'Could not load the terrain model.'; console.error(e); });
 
-let root, meta, EXT, zones = [], hovered = null, selected = null, exag = 6, zoneColours = false;
+let BASE_Y = -12, root, meta, EXT, zones = [], hovered = null, selected = null, exag = 6, zoneColours = false;
 const zoneById = new Map();
 
 function tintable(mat) {
-  mat.userData.u = { uTint: { value: new THREE.Color(1, 1, 1) }, uTintAmt: { value: 0 }, uHover: { value: 0 } };
+  mat.userData.u = { uTint: { value: new THREE.Color(1, 1, 1) }, uTintAmt: { value: 0 }, uHover: { value: 0 }, uDim: { value: 0 } };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, mat.userData.u);
-    sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintAmt; uniform float uHover;\n' + sh.fragmentShader.replace(
+    sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintAmt; uniform float uHover; uniform float uDim;\n' + sh.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
        float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
        diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (0.55 + 2.2 * lum), uTintAmt);
-       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.16 * uHover);`);
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.16 * uHover);
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * 0.92, 0.5 * uDim);`);
   };
   mat.customProgramCacheKey = () => 'tint';
 }
@@ -61,6 +62,7 @@ function init(gltf) {
   meta = gltf.scenes[0].userData;
   root = gltf.scene.getObjectByName('ThoubalTerrain');
   EXT = root.userData.extent_m;
+  BASE_Y = root.userData.base_y ?? BASE_Y;
   exag = root.scale.y;
   scene.add(gltf.scene);
   root.traverse((o) => {
@@ -115,7 +117,7 @@ function buildBackdrop() {
   scene.add(backdrop);
   placeBackdrop();
 }
-function placeBackdrop() { if (backdrop) backdrop.position.y = -7 * exag - 0.6; }
+function placeBackdrop() { if (backdrop) backdrop.position.y = BASE_Y * exag - 0.6; }
 
 function fitLights() {
   const c = new THREE.Vector3((EXT[0] + EXT[1]) / 2, 0, (EXT[2] + EXT[3]) / 2);
@@ -128,7 +130,8 @@ function fitLights() {
 }
 
 // ------------------------------------------------------------------ camera
-const BASE_PHI = 0.96;  // camera tilted ~55 degrees from straight down
+const BASE_PHI = 1.0;              // camera tilted ~57 degrees from straight down
+const BASE_THETA = 0.286;          // turned 16.4 degrees, as in the Apple Maps screenshot
 const sph = () => new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
 let viewH = 2600;
 function frustum() {
@@ -136,16 +139,28 @@ function frustum() {
   camera.left = -viewH * a / 2; camera.right = viewH * a / 2; camera.top = viewH / 2; camera.bottom = -viewH / 2;
   camera.updateProjectionMatrix();
 }
-function fitBox([x0, z0, x1, z1], phi = BASE_PHI, pad = 1.18) {
-  const a = host.clientWidth / Math.max(1, host.clientHeight);
-  const w = x1 - x0, d = (z1 - z0) * Math.cos(phi) + 90 * exag * Math.sin(phi) / 6;
-  const need = Math.max(d, w / a) * pad;
-  return { target: new THREE.Vector3((x0 + x1) / 2, 4 * exag, (z0 + z1) / 2), zoom: THREE.MathUtils.clamp(viewH / need, controls.minZoom, controls.maxZoom), phi, theta: 0 };
+// Fit a box (x0,z0,x1,z1 plus heights) to the screen for a given view direction, exactly, by projecting its corners.
+const probe = new THREE.OrthographicCamera();
+function fitBox([x0, z0, x1, z1], phi = BASE_PHI, theta = BASE_THETA, pad = 1.15, yb = BASE_Y, yt = 12, shiftPx = 0) {
+  const c = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  probe.position.copy(c).add(new THREE.Vector3().setFromSphericalCoords(6000, phi, theta));
+  probe.up.set(0, 1, 0); probe.lookAt(c); probe.updateMatrixWorld(true);
+  const inv = probe.matrixWorldInverse, p = new THREE.Vector3();
+  let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+  for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [yb * exag, yt * exag]) {
+    p.set(x, y, z).applyMatrix4(inv);
+    mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mny = Math.min(mny, p.y); mxy = Math.max(mxy, p.y);
+  }
+  const W = host.clientWidth, H = Math.max(1, host.clientHeight), a = W / H;
+  const zoom = THREE.MathUtils.clamp(Math.min(viewH * a * (1 - 2 * shiftPx / W) / (mxx - mnx), viewH / (mxy - mny)) / pad, controls.minZoom, controls.maxZoom);
+  const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
+  const shiftWorld = shiftPx * (viewH / H) / zoom;
+  const target = c.clone().addScaledVector(right, (mnx + mxx) / 2 - shiftWorld).addScaledVector(up, (mny + mxy) / 2);
+  return { target, zoom, phi, theta };
 }
 function fitAll(animate = true) {
-  const v = fitBox([EXT[0], EXT[2], EXT[1], EXT[3]], BASE_PHI, PREVIEW ? 1.08 : 1.15);
-  const panel = !PREVIEW && host.clientWidth > 900 ? 150 : 0;
-  v.target.x -= panel / v.zoom * (viewH / host.clientHeight);   // leave room for the side panel
+  const panel = !PREVIEW && host.clientWidth > 900 ? 160 : 0;
+  const v = fitBox([EXT[0], EXT[2], EXT[1], EXT[3]], BASE_PHI, BASE_THETA, PREVIEW ? 1.06 : 1.12, BASE_Y, 12, panel);
   if (animate) return animateTo(v);
   controls.target.copy(v.target);
   camera.position.copy(v.target).add(new THREE.Vector3().setFromSphericalCoords(6000, v.phi, v.theta));
@@ -180,7 +195,8 @@ function paint() {
   for (const z of zones) {
     const u = z.mesh.material.userData.u;
     const on = z === hovered || z === selected;
-    u.uHover.value = z === hovered ? 1 : z === selected ? 0.6 : 0;
+    u.uHover.value = z === hovered ? 1 : z === selected ? 0.5 : 0;
+    u.uDim.value = selected && z !== selected && z !== hovered ? 1 : 0;
     if (z.line) {
       z.line.material.linewidth = on ? 2.6 : 1.1;
       z.line.material.opacity = on ? 1 : 0.5;
@@ -203,8 +219,7 @@ function select(z, fly = true) {
   selected = z; paint(); showCard(z);
   if (z && fly) {
     const [x0, z0, x1, z1] = z.bbox;
-    const v = fitBox([x0, z0, x1, z1], 0.9, 1.3);
-    v.theta = sph().theta;
+    const v = fitBox([x0, z0, x1, z1], 0.9, sph().theta, 1.3, 0, z.elev_m[2] - 770, host.clientWidth > 900 ? 180 : 0);
     animateTo(v);
   }
   dispatchEvent(new CustomEvent('zoneselect', { detail: z ? publicZone(z) : null }));
