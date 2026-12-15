@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thoubal 3D</title>
-<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Press Play to watch the city build itself: main roads draw first, then buildings rise in a wave from the centre with a live building counter, and Night turns the sky to dusk and dark with lit windows, street lights and glowing screens. Drag to turn and scroll to zoom, like a 3D city map or an architect's site model.">
+<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Press Play to watch the city build itself: main roads draw first, then buildings rise in a wave from the centre with a live building counter, and Night turns the sky to dusk and dark with lit windows, street lights and glowing screens. Tour flies the camera down to street level and back up with captions, and Record saves that flight as a video. Drag to turn and scroll to zoom, like a 3D city map or an architect's site model.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light}
@@ -26,11 +26,17 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 #built{display:block;font-size:36px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 #counter span{font-size:13px;color:#4b5661}
 #phase{display:block;font-size:13px;color:#2f6fa8;min-height:1.45em}
-#controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px}
+#controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:max-content;max-width:calc(100% - 24px)}
+#controls button[hidden]{display:none}
+#controls button:disabled{opacity:.6;cursor:default}
+#record.rec{background:#b3261e}
+#save{background:#2f6fa8}
+#caption{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);max-width:min(560px,calc(100% - 32px));padding:8px 18px;border-radius:999px;background:rgba(18,26,36,.74);color:#fff;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}
+#caption.on{opacity:1}
 #controls button{min-height:48px;padding:0 24px;white-space:nowrap;border:0;border-radius:999px;background:#26313b;color:#fff;font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 16px rgba(30,45,60,.25);cursor:pointer}
 #controls button:hover{background:#34424f}
 #controls button:focus-visible{outline:3px solid #6aa7dc;outline-offset:3px}
-@media(max-width:520px){#card{padding:10px 12px}h1{font-size:17px}#count{font-size:22px}.hide-sm{display:none}#counter{top:auto;bottom:84px;min-width:0;padding:8px 12px}#built{font-size:26px}}
+@media(max-width:520px){#card{padding:10px 12px}h1{font-size:17px}#count{font-size:22px}.hide-sm{display:none}#counter{top:auto;bottom:132px;min-width:0;padding:8px 12px}#built{font-size:26px}#controls{bottom:12px;gap:8px}#controls button{min-height:44px;padding:0 16px;font-size:15px}#caption{bottom:200px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -47,11 +53,13 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
   <p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </div>
 <div id="counter"><b id="built">0</b><span>buildings</span><small id="phase"></small></div>
-<div id="controls"><button id="play" type="button">▶ Play</button><button id="night" type="button" aria-pressed="false">Night</button></div>
+<div id="caption" role="status" aria-live="polite"></div>
+<div id="controls"><button id="play" type="button">▶ Play</button><button id="night" type="button" aria-pressed="false">Night</button><button id="tour" type="button">Tour</button><button id="record" type="button">● Record</button><button id="save" type="button" hidden>Save video</button></div>
 
 <script type="text/plain" id="osm-data"><?xml version="1.0" encoding="UTF-8"?>
 <osm version="0.6">
 <bounds minlat="24.6349900" minlon="93.9898100" maxlat="24.6470000" maxlon="94.0066800"/>
+<node id="245724699" lat="24.6386954" lon="93.9968710"><tag k="name" v="Thoubal"/><tag k="place" v="town"/></node>
 <node id="569041746" lat="24.6448609" lon="93.9962460"/>
 <node id="569041747" lat="24.6434871" lon="93.9969387"/>
 <node id="569041748" lat="24.6433619" lon="93.9970182"/>
@@ -1293,6 +1301,8 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 <node id="7580090443" lat="24.6369248" lon="94.0031671"/>
 <node id="7580090444" lat="24.6368436" lon="94.0031017"/>
 <node id="7580090445" lat="24.6369399" lon="94.0029569"/>
+<node id="7580090615" lat="24.6357343" lon="94.0027273"><tag k="amenity" v="clinic"/><tag k="name" v="Health City Physiotherapy Clinic"/></node>
+<node id="7580090648" lat="24.6369403" lon="94.0030459"><tag k="amenity" v="clinic"/><tag k="name" v="Shija Clinic"/></node>
 <node id="9676098028" lat="24.6599404" lon="94.0240980"/>
 <node id="9676098029" lat="24.6605292" lon="94.0240614"/>
 <node id="9676098030" lat="24.6617625" lon="94.0246056"/>
@@ -3203,10 +3213,10 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 <node id="13347713575" lat="24.6919807" lon="94.0868673"/>
 <node id="13347713576" lat="24.6926489" lon="94.0858855"/>
 <node id="13348954138" lat="24.6910586" lon="94.0964853"/>
-<way id="44884391"><nd ref="569041787"/><nd ref="569041788"/><nd ref="569041789"/><nd ref="10265769212"/><nd ref="6221899458"/><nd ref="10265769213"/><nd ref="10265769214"/><nd ref="10265769215"/><nd ref="569041772"/><nd ref="569041773"/><nd ref="569041774"/><nd ref="569041775"/><nd ref="569041776"/><nd ref="569041768"/><nd ref="569041769"/><nd ref="569041770"/><nd ref="10265769217"/><nd ref="569041771"/><nd ref="10265769218"/><nd ref="10561441948"/><nd ref="10265769216"/><nd ref="10265769219"/><nd ref="569041746"/><nd ref="569041767"/><nd ref="10265769220"/><nd ref="10265769221"/><tag k="highway" v="trunk"/></way>
-<way id="237996485"><nd ref="2458531633"/><nd ref="569041747"/><tag k="highway" v="trunk"/></way>
-<way id="237996486"><nd ref="10265749557"/><nd ref="10265749558"/><nd ref="10265749559"/><nd ref="10265749560"/><nd ref="10265749555"/><nd ref="10265749556"/><nd ref="6221898113"/><nd ref="10561888264"/><nd ref="10265749554"/><nd ref="10265749553"/><nd ref="10561888243"/><nd ref="569041850"/><nd ref="10561992390"/><nd ref="10265749552"/><nd ref="10265749551"/><nd ref="10265749550"/><nd ref="10265749511"/><nd ref="10265749549"/><nd ref="10561940577"/><nd ref="569041866"/><nd ref="569041865"/><nd ref="569041863"/><nd ref="569041862"/><nd ref="10561742199"/><nd ref="569041861"/><nd ref="569041860"/><nd ref="569041859"/><nd ref="569041858"/><nd ref="569041857"/><nd ref="569041872"/><nd ref="569041871"/><nd ref="569041870"/><nd ref="569041869"/><nd ref="569041868"/><nd ref="569041867"/><nd ref="10561739328"/><nd ref="569041856"/><nd ref="569041855"/><nd ref="10265749548"/><nd ref="569041854"/><nd ref="569041853"/><nd ref="569041851"/><nd ref="10561733474"/><nd ref="10265749547"/><nd ref="10265749546"/><nd ref="10561702969"/><nd ref="10265749545"/><nd ref="10265749544"/><nd ref="569041763"/><nd ref="569041762"/><nd ref="569041761"/><nd ref="10265686101"/><nd ref="569041759"/><nd ref="569041758"/><nd ref="569041757"/><nd ref="569041766"/><nd ref="569041765"/><nd ref="569041764"/><nd ref="569041756"/><tag k="highway" v="trunk"/></way>
-<way id="385538843"><nd ref="4513512993"/><nd ref="13348954138"/><nd ref="4513513006"/><nd ref="4513513007"/><nd ref="4513513008"/><nd ref="4513513009"/><nd ref="4513513010"/><nd ref="4513513011"/><nd ref="4513513012"/><nd ref="4513513013"/><nd ref="4513513014"/><nd ref="4513513015"/><nd ref="4513513016"/><nd ref="4513513017"/><nd ref="4513513018"/><nd ref="4513513019"/><nd ref="4513513020"/><nd ref="4513513021"/><nd ref="4513513022"/><nd ref="4513513023"/><nd ref="4513513024"/><nd ref="4513513025"/><nd ref="4513513026"/><nd ref="4513513027"/><nd ref="4513513028"/><nd ref="4513513029"/><nd ref="4513513030"/><nd ref="4513513031"/><nd ref="4513513032"/><nd ref="4513513033"/><nd ref="13347713575"/><nd ref="4513513034"/><nd ref="4513513035"/><nd ref="13347713576"/><nd ref="4513513036"/><nd ref="4513513037"/><nd ref="4513513038"/><nd ref="4513513039"/><nd ref="4513513040"/><nd ref="4513513041"/><nd ref="4513513042"/><nd ref="4513513043"/><nd ref="4513513044"/><nd ref="4513513045"/><nd ref="4513513046"/><nd ref="4513513047"/><nd ref="4513513048"/><nd ref="4513513049"/><nd ref="4513513050"/><nd ref="4513513051"/><nd ref="4513513052"/><nd ref="4513513053"/><nd ref="1848136140"/><nd ref="4513513054"/><nd ref="4513513056"/><nd ref="4513513055"/><nd ref="4513512980"/><nd ref="4513512981"/><nd ref="4513512982"/><nd ref="4513512983"/><nd ref="4513512984"/><nd ref="4513512985"/><nd ref="4513512986"/><nd ref="4513512987"/><nd ref="4513512988"/><nd ref="4513513089"/><nd ref="4513513090"/><nd ref="4513513091"/><nd ref="4513513092"/><nd ref="4513513093"/><nd ref="4513513094"/><nd ref="4513513095"/><nd ref="4513513096"/><nd ref="4513513097"/><nd ref="4513513098"/><nd ref="4513513099"/><nd ref="4513513100"/><nd ref="4513513101"/><nd ref="4513513102"/><nd ref="4513513103"/><nd ref="4513513104"/><nd ref="4513513105"/><nd ref="4513513106"/><nd ref="4513513107"/><nd ref="4513513108"/><nd ref="4513513109"/><nd ref="4513513110"/><nd ref="4513513111"/><nd ref="4513513112"/><nd ref="4513511967"/><nd ref="4513511966"/><nd ref="4513511965"/><nd ref="4513511964"/><nd ref="4513511963"/><nd ref="4513511962"/><nd ref="4513511961"/><nd ref="4513511960"/><nd ref="4513511959"/><nd ref="4513511958"/><nd ref="4513511957"/><nd ref="4513512979"/><nd ref="4513512978"/><nd ref="4513512977"/><nd ref="4513512976"/><nd ref="4513512975"/><nd ref="4513512974"/><nd ref="4513512973"/><nd ref="4513512972"/><nd ref="4513512971"/><nd ref="4513512970"/><nd ref="4513512969"/><nd ref="4513512968"/><nd ref="4513512967"/><nd ref="4513512966"/><nd ref="4513512965"/><nd ref="4513512964"/><nd ref="4513512963"/><nd ref="4513512962"/><nd ref="4513512961"/><nd ref="4513512960"/><nd ref="4513512959"/><nd ref="4513512958"/><nd ref="4513512957"/><nd ref="4513512956"/><nd ref="4513512955"/><nd ref="4513512954"/><nd ref="4513512953"/><nd ref="4513512952"/><nd ref="4513512951"/><nd ref="1848136139"/><nd ref="4513512950"/><nd ref="4513512949"/><nd ref="4513512948"/><nd ref="4513512947"/><nd ref="4513512946"/><nd ref="4513512945"/><nd ref="4513512944"/><nd ref="4513512943"/><nd ref="4513512942"/><nd ref="4513512941"/><nd ref="4513512940"/><nd ref="4513512939"/><nd ref="4513512938"/><nd ref="4513512937"/><nd ref="4513512936"/><nd ref="4513512935"/><nd ref="4513512934"/><nd ref="4513512933"/><nd ref="4513512932"/><nd ref="4513512931"/><nd ref="4513512930"/><nd ref="4513512929"/><nd ref="4513512928"/><nd ref="4513512927"/><nd ref="4513512926"/><nd ref="4513512925"/><nd ref="4513512924"/><nd ref="4513512923"/><nd ref="4513512922"/><nd ref="4513512921"/><nd ref="4513512920"/><nd ref="4513512919"/><nd ref="4513512918"/><nd ref="4513512917"/><nd ref="4513512916"/><nd ref="4513512915"/><nd ref="4513512914"/><nd ref="4513512913"/><nd ref="4513512912"/><nd ref="4513512911"/><nd ref="4513512910"/><nd ref="4513512909"/><nd ref="4513512908"/><nd ref="4513512907"/><nd ref="4513512906"/><nd ref="4513512905"/><nd ref="4513512904"/><nd ref="4513495480"/><nd ref="4513495481"/><nd ref="4513495482"/><nd ref="4513495483"/><nd ref="4513495484"/><nd ref="4513495485"/><nd ref="4513495486"/><nd ref="4513495487"/><nd ref="4513495488"/><nd ref="4513512889"/><nd ref="4513512890"/><nd ref="4513512891"/><nd ref="4513512892"/><nd ref="4513512893"/><nd ref="4513512894"/><nd ref="4513512895"/><nd ref="4513512896"/><nd ref="4513512897"/><nd ref="4513512898"/><nd ref="4513512899"/><nd ref="4513512900"/><nd ref="4513512901"/><nd ref="4513512902"/><nd ref="4513512903"/><nd ref="4513524109"/><nd ref="4513524110"/><nd ref="4513524111"/><nd ref="4513524112"/><nd ref="4513524113"/><nd ref="4513524114"/><nd ref="4513524115"/><nd ref="4513524116"/><nd ref="4513524117"/><nd ref="4513524118"/><nd ref="4513524119"/><nd ref="4513524120"/><nd ref="4513524121"/><nd ref="4513524122"/><nd ref="4513524123"/><nd ref="4513524124"/><nd ref="4513524125"/><nd ref="4513524126"/><nd ref="4513524138"/><nd ref="4513524137"/><nd ref="4513524136"/><nd ref="4513524135"/><nd ref="4513524134"/><nd ref="6233955442"/><nd ref="4513524133"/><nd ref="4513524132"/><nd ref="4513524131"/><nd ref="4513524130"/><nd ref="4513524129"/><nd ref="4513524128"/><nd ref="4513524127"/><nd ref="4513524139"/><nd ref="4513524140"/><nd ref="4513524141"/><nd ref="4513524142"/><nd ref="4513524143"/><nd ref="4513524144"/><nd ref="4513524145"/><nd ref="4513524146"/><nd ref="4513524147"/><nd ref="4513524148"/><nd ref="4513524149"/><nd ref="4513524150"/><nd ref="4513524151"/><nd ref="4513524152"/><nd ref="4513524153"/><nd ref="4513524154"/><nd ref="4513524155"/><nd ref="4513524156"/><nd ref="4513524157"/><nd ref="4513524158"/><nd ref="4513524159"/><nd ref="4513524160"/><nd ref="4513524161"/><nd ref="4513524162"/><nd ref="4513524163"/><nd ref="4513524164"/><nd ref="4513524165"/><nd ref="4513524166"/><nd ref="4513524167"/><nd ref="4513524168"/><nd ref="4513524169"/><nd ref="4513524170"/><nd ref="4513524171"/><nd ref="4513524172"/><nd ref="4513524173"/><nd ref="4513524174"/><nd ref="4513524175"/><nd ref="4513524176"/><nd ref="4513524177"/><nd ref="4513524178"/><nd ref="4513524179"/><nd ref="4513524180"/><nd ref="4513524181"/><nd ref="4513524182"/><nd ref="4513524183"/><nd ref="1848136137"/><nd ref="4513524184"/><nd ref="4513524185"/><nd ref="4513524186"/><nd ref="4513524187"/><nd ref="4513524188"/><nd ref="4513525489"/><nd ref="4513525490"/><nd ref="4513525491"/><nd ref="4513525492"/><nd ref="4513525493"/><nd ref="4513525494"/><nd ref="4513525495"/><nd ref="4513525496"/><nd ref="4513525497"/><nd ref="4513525498"/><nd ref="4513525499"/><nd ref="4513525500"/><nd ref="4513525501"/><nd ref="4513525502"/><nd ref="4513525503"/><nd ref="4513525504"/><nd ref="4513525505"/><nd ref="4513525506"/><nd ref="4513525507"/><nd ref="4513525508"/><nd ref="4513524705"/><nd ref="4513524706"/><nd ref="1848136131"/><nd ref="4513524707"/><nd ref="4513524708"/><nd ref="4513524709"/><nd ref="4513524710"/><nd ref="4513524711"/><nd ref="4513524712"/><nd ref="4513524713"/><nd ref="4513524714"/><nd ref="4513524715"/><nd ref="4513524716"/><nd ref="4513524717"/><nd ref="4513524718"/><nd ref="4513524719"/><nd ref="4513524720"/><nd ref="4513524721"/><nd ref="4513524722"/><nd ref="4513524723"/><nd ref="4513524724"/><nd ref="4513524725"/><nd ref="4513524726"/><nd ref="4513524727"/><nd ref="4513524728"/><nd ref="4513524729"/><nd ref="2458531632"/><nd ref="4513524730"/><nd ref="4513524731"/><nd ref="4513524732"/><nd ref="4513524733"/><nd ref="4513524734"/><nd ref="4513524735"/><nd ref="4513524736"/><nd ref="4513524737"/><nd ref="4513524738"/><nd ref="4513524739"/><nd ref="1848136124"/><nd ref="4513524740"/><nd ref="4513524741"/><nd ref="4513524742"/><nd ref="4513524743"/><nd ref="4513524744"/><nd ref="4513524745"/><nd ref="4513524746"/><nd ref="4513524747"/><nd ref="4513524748"/><nd ref="4513524749"/><nd ref="4513524750"/><nd ref="4513524751"/><nd ref="4513524752"/><nd ref="4513524753"/><nd ref="4513524754"/><nd ref="4513524755"/><nd ref="4513524756"/><nd ref="4513524757"/><nd ref="4513524758"/><nd ref="4513524759"/><nd ref="4513524760"/><nd ref="4513524761"/><nd ref="4513524762"/><nd ref="4513524763"/><nd ref="4513524764"/><nd ref="4513524765"/><nd ref="4513524766"/><nd ref="4513524767"/><nd ref="4513524768"/><nd ref="4513524769"/><nd ref="4513524784"/><nd ref="4513524783"/><nd ref="4513524782"/><nd ref="4513524781"/><nd ref="4513524780"/><nd ref="4513524777"/><nd ref="4513524779"/><nd ref="4513524778"/><nd ref="4513524776"/><nd ref="4513524775"/><nd ref="4513524774"/><nd ref="4513524773"/><nd ref="4513524772"/><nd ref="4513524771"/><nd ref="4513524770"/><nd ref="4513524785"/><nd ref="4513524786"/><nd ref="4513524787"/><nd ref="4513524788"/><nd ref="4513525589"/><nd ref="4513525590"/><nd ref="4513525591"/><nd ref="4513525592"/><nd ref="4513525593"/><nd ref="4513525594"/><nd ref="4513525595"/><nd ref="4513525596"/><nd ref="4513525597"/><nd ref="4513525598"/><nd ref="4513525599"/><nd ref="4513525600"/><nd ref="4513525511"/><nd ref="4513525510"/><nd ref="4513525509"/><nd ref="4513525604"/><nd ref="4513525603"/><nd ref="4513525602"/><nd ref="4513525601"/><nd ref="4513525512"/><nd ref="4513525513"/><nd ref="4513525514"/><nd ref="1848136133"/><nd ref="4513525515"/><nd ref="4513525516"/><nd ref="4513525517"/><nd ref="4513525518"/><nd ref="4513525519"/><nd ref="4513525520"/><nd ref="4513525521"/><nd ref="4513525522"/><nd ref="4513525523"/><nd ref="4513525524"/><nd ref="4513525525"/><nd ref="4513525526"/><nd ref="4513525527"/><nd ref="4513525528"/><nd ref="4513525529"/><nd ref="4513525530"/><nd ref="4513525531"/><nd ref="4513525532"/><nd ref="4513525533"/><nd ref="4513525534"/><nd ref="4513525535"/><nd ref="4513525536"/><nd ref="4513525537"/><nd ref="4513525538"/><nd ref="4513525539"/><nd ref="4513525540"/><nd ref="4513525541"/><nd ref="4513517896"/><nd ref="4513517897"/><nd ref="4513517898"/><nd ref="4513517899"/><nd ref="4513517900"/><nd ref="4513517901"/><nd ref="4513517902"/><nd ref="4513517903"/><nd ref="4513517904"/><nd ref="4513517905"/><nd ref="4513517906"/><nd ref="4513517907"/><nd ref="4513517908"/><nd ref="4513517909"/><nd ref="4513517910"/><nd ref="4513517911"/><nd ref="4513517912"/><nd ref="4513517913"/><nd ref="4513517914"/><nd ref="4513517915"/><nd ref="4513517916"/><nd ref="4513517917"/><nd ref="4513517918"/><nd ref="4513517919"/><nd ref="4513517920"/><nd ref="4513517921"/><nd ref="4513517922"/><nd ref="4513517923"/><nd ref="4513517924"/><nd ref="4513517925"/><nd ref="4513517926"/><nd ref="4513517927"/><nd ref="1848136135"/><nd ref="4513517928"/><nd ref="4513517929"/><nd ref="4513517930"/><nd ref="4513517931"/><nd ref="4513517932"/><nd ref="4513517933"/><nd ref="4513517934"/><nd ref="4513517935"/><nd ref="4513517936"/><nd ref="4513517937"/><nd ref="4513517938"/><nd ref="4513517939"/><nd ref="4513517940"/><nd ref="4513517941"/><nd ref="4513517942"/><nd ref="4513517943"/><nd ref="4513517944"/><nd ref="4513517945"/><nd ref="4513517946"/><nd ref="4513517947"/><nd ref="4513517948"/><nd ref="4513517949"/><nd ref="4513517950"/><nd ref="4513517951"/><nd ref="4513517952"/><nd ref="4513517953"/><nd ref="4513517954"/><nd ref="4513517955"/><nd ref="4513517956"/><nd ref="4513517957"/><nd ref="4513517958"/><nd ref="4513517959"/><nd ref="4513517960"/><nd ref="4513517961"/><nd ref="4513517962"/><nd ref="4513517963"/><nd ref="4513517964"/><nd ref="4513517965"/><nd ref="4513517966"/><nd ref="4513517967"/><nd ref="4513517968"/><nd ref="4513517969"/><nd ref="4513517970"/><nd ref="4513517971"/><nd ref="4513517972"/><nd ref="4513517973"/><nd ref="4513517974"/><nd ref="4513517975"/><nd ref="1848136129"/><nd ref="4513517976"/><nd ref="4513517977"/><nd ref="4513517978"/><nd ref="4513517979"/><nd ref="4513517980"/><nd ref="4513517981"/><nd ref="4513517982"/><nd ref="4513517983"/><nd ref="4513517984"/><nd ref="4513517985"/><nd ref="4513517986"/><nd ref="4513517987"/><nd ref="4513517988"/><nd ref="4513518889"/><nd ref="4513518890"/><nd ref="4513518891"/><nd ref="4513518892"/><nd ref="4513518893"/><nd ref="4513518894"/><nd ref="6221801515"/><nd ref="4513518895"/><nd ref="4513518989"/><nd ref="4513518990"/><nd ref="4513518991"/><nd ref="4513518992"/><nd ref="4513518993"/><nd ref="4513518994"/><nd ref="4513518995"/><nd ref="4513518996"/><nd ref="4513518997"/><nd ref="4513518998"/><nd ref="4513518999"/><nd ref="4513519000"/><nd ref="4513519001"/><nd ref="4513519002"/><nd ref="4513519003"/><nd ref="4513519004"/><nd ref="4513519005"/><nd ref="4513519006"/><nd ref="4513519007"/><nd ref="4513519008"/><nd ref="4513519009"/><nd ref="4513519010"/><nd ref="4513519011"/><nd ref="4513519012"/><nd ref="4513519013"/><nd ref="4513519014"/><nd ref="4513519015"/><nd ref="4513519016"/><nd ref="4513519017"/><nd ref="4513519018"/><nd ref="4513519019"/><nd ref="4513519020"/><nd ref="4513519021"/><nd ref="4513519022"/><nd ref="4513519023"/><nd ref="4513519024"/><nd ref="4513519025"/><nd ref="4513519026"/><nd ref="4513519027"/><nd ref="4513519028"/><nd ref="4513519029"/><nd ref="4513519030"/><nd ref="4513519031"/><nd ref="4513519032"/><nd ref="4513519033"/><nd ref="4513519034"/><nd ref="4513519035"/><nd ref="4513519036"/><nd ref="4513519037"/><nd ref="4513519038"/><nd ref="4513519039"/><nd ref="4513519040"/><nd ref="4513519041"/><nd ref="4513519042"/><nd ref="4513519043"/><nd ref="4513519044"/><nd ref="4513519045"/><nd ref="4513519046"/><nd ref="4513519047"/><nd ref="4513519048"/><nd ref="4513519049"/><nd ref="4513519050"/><nd ref="4513519051"/><nd ref="4513519052"/><nd ref="4513519053"/><nd ref="4513519054"/><nd ref="4513519055"/><nd ref="1848136111"/><nd ref="4513519056"/><nd ref="4513519057"/><nd ref="4513519058"/><nd ref="4513519059"/><nd ref="4513519060"/><nd ref="4513519061"/><nd ref="4513519062"/><nd ref="4513519063"/><nd ref="4513519064"/><nd ref="4513519065"/><nd ref="4513519066"/><nd ref="4513519067"/><nd ref="4513519068"/><nd ref="4513519069"/><nd ref="4513519070"/><nd ref="4513519071"/><nd ref="4513519072"/><nd ref="4513519073"/><nd ref="4513519074"/><nd ref="4513519075"/><nd ref="4513519076"/><nd ref="1848136112"/><nd ref="4513519077"/><nd ref="4513519078"/><nd ref="4513519079"/><nd ref="4513519080"/><nd ref="4513519081"/><nd ref="4513519082"/><nd ref="4513519083"/><nd ref="1848136126"/><nd ref="4513518900"/><nd ref="4513518899"/><nd ref="4513518898"/><nd ref="4513518897"/><nd ref="4513518896"/><nd ref="4513519088"/><nd ref="4513519087"/><nd ref="4513519086"/><nd ref="4513519085"/><nd ref="4513519084"/><nd ref="3888827484"/><nd ref="3888827483"/><nd ref="3888827482"/><nd ref="3888827481"/><nd ref="3888827480"/><nd ref="3888827478"/><nd ref="3888827477"/><nd ref="3888827475"/><nd ref="3888827474"/><nd ref="3888827472"/><nd ref="3888827471"/><nd ref="3888827470"/><tag k="waterway" v="river"/></way>
+<way id="44884391"><nd ref="569041787"/><nd ref="569041788"/><nd ref="569041789"/><nd ref="10265769212"/><nd ref="6221899458"/><nd ref="10265769213"/><nd ref="10265769214"/><nd ref="10265769215"/><nd ref="569041772"/><nd ref="569041773"/><nd ref="569041774"/><nd ref="569041775"/><nd ref="569041776"/><nd ref="569041768"/><nd ref="569041769"/><nd ref="569041770"/><nd ref="10265769217"/><nd ref="569041771"/><nd ref="10265769218"/><nd ref="10561441948"/><nd ref="10265769216"/><nd ref="10265769219"/><nd ref="569041746"/><nd ref="569041767"/><nd ref="10265769220"/><nd ref="10265769221"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="237996485"><nd ref="2458531633"/><nd ref="569041747"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="237996486"><nd ref="10265749557"/><nd ref="10265749558"/><nd ref="10265749559"/><nd ref="10265749560"/><nd ref="10265749555"/><nd ref="10265749556"/><nd ref="6221898113"/><nd ref="10561888264"/><nd ref="10265749554"/><nd ref="10265749553"/><nd ref="10561888243"/><nd ref="569041850"/><nd ref="10561992390"/><nd ref="10265749552"/><nd ref="10265749551"/><nd ref="10265749550"/><nd ref="10265749511"/><nd ref="10265749549"/><nd ref="10561940577"/><nd ref="569041866"/><nd ref="569041865"/><nd ref="569041863"/><nd ref="569041862"/><nd ref="10561742199"/><nd ref="569041861"/><nd ref="569041860"/><nd ref="569041859"/><nd ref="569041858"/><nd ref="569041857"/><nd ref="569041872"/><nd ref="569041871"/><nd ref="569041870"/><nd ref="569041869"/><nd ref="569041868"/><nd ref="569041867"/><nd ref="10561739328"/><nd ref="569041856"/><nd ref="569041855"/><nd ref="10265749548"/><nd ref="569041854"/><nd ref="569041853"/><nd ref="569041851"/><nd ref="10561733474"/><nd ref="10265749547"/><nd ref="10265749546"/><nd ref="10561702969"/><nd ref="10265749545"/><nd ref="10265749544"/><nd ref="569041763"/><nd ref="569041762"/><nd ref="569041761"/><nd ref="10265686101"/><nd ref="569041759"/><nd ref="569041758"/><nd ref="569041757"/><nd ref="569041766"/><nd ref="569041765"/><nd ref="569041764"/><nd ref="569041756"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="385538843"><nd ref="4513512993"/><nd ref="13348954138"/><nd ref="4513513006"/><nd ref="4513513007"/><nd ref="4513513008"/><nd ref="4513513009"/><nd ref="4513513010"/><nd ref="4513513011"/><nd ref="4513513012"/><nd ref="4513513013"/><nd ref="4513513014"/><nd ref="4513513015"/><nd ref="4513513016"/><nd ref="4513513017"/><nd ref="4513513018"/><nd ref="4513513019"/><nd ref="4513513020"/><nd ref="4513513021"/><nd ref="4513513022"/><nd ref="4513513023"/><nd ref="4513513024"/><nd ref="4513513025"/><nd ref="4513513026"/><nd ref="4513513027"/><nd ref="4513513028"/><nd ref="4513513029"/><nd ref="4513513030"/><nd ref="4513513031"/><nd ref="4513513032"/><nd ref="4513513033"/><nd ref="13347713575"/><nd ref="4513513034"/><nd ref="4513513035"/><nd ref="13347713576"/><nd ref="4513513036"/><nd ref="4513513037"/><nd ref="4513513038"/><nd ref="4513513039"/><nd ref="4513513040"/><nd ref="4513513041"/><nd ref="4513513042"/><nd ref="4513513043"/><nd ref="4513513044"/><nd ref="4513513045"/><nd ref="4513513046"/><nd ref="4513513047"/><nd ref="4513513048"/><nd ref="4513513049"/><nd ref="4513513050"/><nd ref="4513513051"/><nd ref="4513513052"/><nd ref="4513513053"/><nd ref="1848136140"/><nd ref="4513513054"/><nd ref="4513513056"/><nd ref="4513513055"/><nd ref="4513512980"/><nd ref="4513512981"/><nd ref="4513512982"/><nd ref="4513512983"/><nd ref="4513512984"/><nd ref="4513512985"/><nd ref="4513512986"/><nd ref="4513512987"/><nd ref="4513512988"/><nd ref="4513513089"/><nd ref="4513513090"/><nd ref="4513513091"/><nd ref="4513513092"/><nd ref="4513513093"/><nd ref="4513513094"/><nd ref="4513513095"/><nd ref="4513513096"/><nd ref="4513513097"/><nd ref="4513513098"/><nd ref="4513513099"/><nd ref="4513513100"/><nd ref="4513513101"/><nd ref="4513513102"/><nd ref="4513513103"/><nd ref="4513513104"/><nd ref="4513513105"/><nd ref="4513513106"/><nd ref="4513513107"/><nd ref="4513513108"/><nd ref="4513513109"/><nd ref="4513513110"/><nd ref="4513513111"/><nd ref="4513513112"/><nd ref="4513511967"/><nd ref="4513511966"/><nd ref="4513511965"/><nd ref="4513511964"/><nd ref="4513511963"/><nd ref="4513511962"/><nd ref="4513511961"/><nd ref="4513511960"/><nd ref="4513511959"/><nd ref="4513511958"/><nd ref="4513511957"/><nd ref="4513512979"/><nd ref="4513512978"/><nd ref="4513512977"/><nd ref="4513512976"/><nd ref="4513512975"/><nd ref="4513512974"/><nd ref="4513512973"/><nd ref="4513512972"/><nd ref="4513512971"/><nd ref="4513512970"/><nd ref="4513512969"/><nd ref="4513512968"/><nd ref="4513512967"/><nd ref="4513512966"/><nd ref="4513512965"/><nd ref="4513512964"/><nd ref="4513512963"/><nd ref="4513512962"/><nd ref="4513512961"/><nd ref="4513512960"/><nd ref="4513512959"/><nd ref="4513512958"/><nd ref="4513512957"/><nd ref="4513512956"/><nd ref="4513512955"/><nd ref="4513512954"/><nd ref="4513512953"/><nd ref="4513512952"/><nd ref="4513512951"/><nd ref="1848136139"/><nd ref="4513512950"/><nd ref="4513512949"/><nd ref="4513512948"/><nd ref="4513512947"/><nd ref="4513512946"/><nd ref="4513512945"/><nd ref="4513512944"/><nd ref="4513512943"/><nd ref="4513512942"/><nd ref="4513512941"/><nd ref="4513512940"/><nd ref="4513512939"/><nd ref="4513512938"/><nd ref="4513512937"/><nd ref="4513512936"/><nd ref="4513512935"/><nd ref="4513512934"/><nd ref="4513512933"/><nd ref="4513512932"/><nd ref="4513512931"/><nd ref="4513512930"/><nd ref="4513512929"/><nd ref="4513512928"/><nd ref="4513512927"/><nd ref="4513512926"/><nd ref="4513512925"/><nd ref="4513512924"/><nd ref="4513512923"/><nd ref="4513512922"/><nd ref="4513512921"/><nd ref="4513512920"/><nd ref="4513512919"/><nd ref="4513512918"/><nd ref="4513512917"/><nd ref="4513512916"/><nd ref="4513512915"/><nd ref="4513512914"/><nd ref="4513512913"/><nd ref="4513512912"/><nd ref="4513512911"/><nd ref="4513512910"/><nd ref="4513512909"/><nd ref="4513512908"/><nd ref="4513512907"/><nd ref="4513512906"/><nd ref="4513512905"/><nd ref="4513512904"/><nd ref="4513495480"/><nd ref="4513495481"/><nd ref="4513495482"/><nd ref="4513495483"/><nd ref="4513495484"/><nd ref="4513495485"/><nd ref="4513495486"/><nd ref="4513495487"/><nd ref="4513495488"/><nd ref="4513512889"/><nd ref="4513512890"/><nd ref="4513512891"/><nd ref="4513512892"/><nd ref="4513512893"/><nd ref="4513512894"/><nd ref="4513512895"/><nd ref="4513512896"/><nd ref="4513512897"/><nd ref="4513512898"/><nd ref="4513512899"/><nd ref="4513512900"/><nd ref="4513512901"/><nd ref="4513512902"/><nd ref="4513512903"/><nd ref="4513524109"/><nd ref="4513524110"/><nd ref="4513524111"/><nd ref="4513524112"/><nd ref="4513524113"/><nd ref="4513524114"/><nd ref="4513524115"/><nd ref="4513524116"/><nd ref="4513524117"/><nd ref="4513524118"/><nd ref="4513524119"/><nd ref="4513524120"/><nd ref="4513524121"/><nd ref="4513524122"/><nd ref="4513524123"/><nd ref="4513524124"/><nd ref="4513524125"/><nd ref="4513524126"/><nd ref="4513524138"/><nd ref="4513524137"/><nd ref="4513524136"/><nd ref="4513524135"/><nd ref="4513524134"/><nd ref="6233955442"/><nd ref="4513524133"/><nd ref="4513524132"/><nd ref="4513524131"/><nd ref="4513524130"/><nd ref="4513524129"/><nd ref="4513524128"/><nd ref="4513524127"/><nd ref="4513524139"/><nd ref="4513524140"/><nd ref="4513524141"/><nd ref="4513524142"/><nd ref="4513524143"/><nd ref="4513524144"/><nd ref="4513524145"/><nd ref="4513524146"/><nd ref="4513524147"/><nd ref="4513524148"/><nd ref="4513524149"/><nd ref="4513524150"/><nd ref="4513524151"/><nd ref="4513524152"/><nd ref="4513524153"/><nd ref="4513524154"/><nd ref="4513524155"/><nd ref="4513524156"/><nd ref="4513524157"/><nd ref="4513524158"/><nd ref="4513524159"/><nd ref="4513524160"/><nd ref="4513524161"/><nd ref="4513524162"/><nd ref="4513524163"/><nd ref="4513524164"/><nd ref="4513524165"/><nd ref="4513524166"/><nd ref="4513524167"/><nd ref="4513524168"/><nd ref="4513524169"/><nd ref="4513524170"/><nd ref="4513524171"/><nd ref="4513524172"/><nd ref="4513524173"/><nd ref="4513524174"/><nd ref="4513524175"/><nd ref="4513524176"/><nd ref="4513524177"/><nd ref="4513524178"/><nd ref="4513524179"/><nd ref="4513524180"/><nd ref="4513524181"/><nd ref="4513524182"/><nd ref="4513524183"/><nd ref="1848136137"/><nd ref="4513524184"/><nd ref="4513524185"/><nd ref="4513524186"/><nd ref="4513524187"/><nd ref="4513524188"/><nd ref="4513525489"/><nd ref="4513525490"/><nd ref="4513525491"/><nd ref="4513525492"/><nd ref="4513525493"/><nd ref="4513525494"/><nd ref="4513525495"/><nd ref="4513525496"/><nd ref="4513525497"/><nd ref="4513525498"/><nd ref="4513525499"/><nd ref="4513525500"/><nd ref="4513525501"/><nd ref="4513525502"/><nd ref="4513525503"/><nd ref="4513525504"/><nd ref="4513525505"/><nd ref="4513525506"/><nd ref="4513525507"/><nd ref="4513525508"/><nd ref="4513524705"/><nd ref="4513524706"/><nd ref="1848136131"/><nd ref="4513524707"/><nd ref="4513524708"/><nd ref="4513524709"/><nd ref="4513524710"/><nd ref="4513524711"/><nd ref="4513524712"/><nd ref="4513524713"/><nd ref="4513524714"/><nd ref="4513524715"/><nd ref="4513524716"/><nd ref="4513524717"/><nd ref="4513524718"/><nd ref="4513524719"/><nd ref="4513524720"/><nd ref="4513524721"/><nd ref="4513524722"/><nd ref="4513524723"/><nd ref="4513524724"/><nd ref="4513524725"/><nd ref="4513524726"/><nd ref="4513524727"/><nd ref="4513524728"/><nd ref="4513524729"/><nd ref="2458531632"/><nd ref="4513524730"/><nd ref="4513524731"/><nd ref="4513524732"/><nd ref="4513524733"/><nd ref="4513524734"/><nd ref="4513524735"/><nd ref="4513524736"/><nd ref="4513524737"/><nd ref="4513524738"/><nd ref="4513524739"/><nd ref="1848136124"/><nd ref="4513524740"/><nd ref="4513524741"/><nd ref="4513524742"/><nd ref="4513524743"/><nd ref="4513524744"/><nd ref="4513524745"/><nd ref="4513524746"/><nd ref="4513524747"/><nd ref="4513524748"/><nd ref="4513524749"/><nd ref="4513524750"/><nd ref="4513524751"/><nd ref="4513524752"/><nd ref="4513524753"/><nd ref="4513524754"/><nd ref="4513524755"/><nd ref="4513524756"/><nd ref="4513524757"/><nd ref="4513524758"/><nd ref="4513524759"/><nd ref="4513524760"/><nd ref="4513524761"/><nd ref="4513524762"/><nd ref="4513524763"/><nd ref="4513524764"/><nd ref="4513524765"/><nd ref="4513524766"/><nd ref="4513524767"/><nd ref="4513524768"/><nd ref="4513524769"/><nd ref="4513524784"/><nd ref="4513524783"/><nd ref="4513524782"/><nd ref="4513524781"/><nd ref="4513524780"/><nd ref="4513524777"/><nd ref="4513524779"/><nd ref="4513524778"/><nd ref="4513524776"/><nd ref="4513524775"/><nd ref="4513524774"/><nd ref="4513524773"/><nd ref="4513524772"/><nd ref="4513524771"/><nd ref="4513524770"/><nd ref="4513524785"/><nd ref="4513524786"/><nd ref="4513524787"/><nd ref="4513524788"/><nd ref="4513525589"/><nd ref="4513525590"/><nd ref="4513525591"/><nd ref="4513525592"/><nd ref="4513525593"/><nd ref="4513525594"/><nd ref="4513525595"/><nd ref="4513525596"/><nd ref="4513525597"/><nd ref="4513525598"/><nd ref="4513525599"/><nd ref="4513525600"/><nd ref="4513525511"/><nd ref="4513525510"/><nd ref="4513525509"/><nd ref="4513525604"/><nd ref="4513525603"/><nd ref="4513525602"/><nd ref="4513525601"/><nd ref="4513525512"/><nd ref="4513525513"/><nd ref="4513525514"/><nd ref="1848136133"/><nd ref="4513525515"/><nd ref="4513525516"/><nd ref="4513525517"/><nd ref="4513525518"/><nd ref="4513525519"/><nd ref="4513525520"/><nd ref="4513525521"/><nd ref="4513525522"/><nd ref="4513525523"/><nd ref="4513525524"/><nd ref="4513525525"/><nd ref="4513525526"/><nd ref="4513525527"/><nd ref="4513525528"/><nd ref="4513525529"/><nd ref="4513525530"/><nd ref="4513525531"/><nd ref="4513525532"/><nd ref="4513525533"/><nd ref="4513525534"/><nd ref="4513525535"/><nd ref="4513525536"/><nd ref="4513525537"/><nd ref="4513525538"/><nd ref="4513525539"/><nd ref="4513525540"/><nd ref="4513525541"/><nd ref="4513517896"/><nd ref="4513517897"/><nd ref="4513517898"/><nd ref="4513517899"/><nd ref="4513517900"/><nd ref="4513517901"/><nd ref="4513517902"/><nd ref="4513517903"/><nd ref="4513517904"/><nd ref="4513517905"/><nd ref="4513517906"/><nd ref="4513517907"/><nd ref="4513517908"/><nd ref="4513517909"/><nd ref="4513517910"/><nd ref="4513517911"/><nd ref="4513517912"/><nd ref="4513517913"/><nd ref="4513517914"/><nd ref="4513517915"/><nd ref="4513517916"/><nd ref="4513517917"/><nd ref="4513517918"/><nd ref="4513517919"/><nd ref="4513517920"/><nd ref="4513517921"/><nd ref="4513517922"/><nd ref="4513517923"/><nd ref="4513517924"/><nd ref="4513517925"/><nd ref="4513517926"/><nd ref="4513517927"/><nd ref="1848136135"/><nd ref="4513517928"/><nd ref="4513517929"/><nd ref="4513517930"/><nd ref="4513517931"/><nd ref="4513517932"/><nd ref="4513517933"/><nd ref="4513517934"/><nd ref="4513517935"/><nd ref="4513517936"/><nd ref="4513517937"/><nd ref="4513517938"/><nd ref="4513517939"/><nd ref="4513517940"/><nd ref="4513517941"/><nd ref="4513517942"/><nd ref="4513517943"/><nd ref="4513517944"/><nd ref="4513517945"/><nd ref="4513517946"/><nd ref="4513517947"/><nd ref="4513517948"/><nd ref="4513517949"/><nd ref="4513517950"/><nd ref="4513517951"/><nd ref="4513517952"/><nd ref="4513517953"/><nd ref="4513517954"/><nd ref="4513517955"/><nd ref="4513517956"/><nd ref="4513517957"/><nd ref="4513517958"/><nd ref="4513517959"/><nd ref="4513517960"/><nd ref="4513517961"/><nd ref="4513517962"/><nd ref="4513517963"/><nd ref="4513517964"/><nd ref="4513517965"/><nd ref="4513517966"/><nd ref="4513517967"/><nd ref="4513517968"/><nd ref="4513517969"/><nd ref="4513517970"/><nd ref="4513517971"/><nd ref="4513517972"/><nd ref="4513517973"/><nd ref="4513517974"/><nd ref="4513517975"/><nd ref="1848136129"/><nd ref="4513517976"/><nd ref="4513517977"/><nd ref="4513517978"/><nd ref="4513517979"/><nd ref="4513517980"/><nd ref="4513517981"/><nd ref="4513517982"/><nd ref="4513517983"/><nd ref="4513517984"/><nd ref="4513517985"/><nd ref="4513517986"/><nd ref="4513517987"/><nd ref="4513517988"/><nd ref="4513518889"/><nd ref="4513518890"/><nd ref="4513518891"/><nd ref="4513518892"/><nd ref="4513518893"/><nd ref="4513518894"/><nd ref="6221801515"/><nd ref="4513518895"/><nd ref="4513518989"/><nd ref="4513518990"/><nd ref="4513518991"/><nd ref="4513518992"/><nd ref="4513518993"/><nd ref="4513518994"/><nd ref="4513518995"/><nd ref="4513518996"/><nd ref="4513518997"/><nd ref="4513518998"/><nd ref="4513518999"/><nd ref="4513519000"/><nd ref="4513519001"/><nd ref="4513519002"/><nd ref="4513519003"/><nd ref="4513519004"/><nd ref="4513519005"/><nd ref="4513519006"/><nd ref="4513519007"/><nd ref="4513519008"/><nd ref="4513519009"/><nd ref="4513519010"/><nd ref="4513519011"/><nd ref="4513519012"/><nd ref="4513519013"/><nd ref="4513519014"/><nd ref="4513519015"/><nd ref="4513519016"/><nd ref="4513519017"/><nd ref="4513519018"/><nd ref="4513519019"/><nd ref="4513519020"/><nd ref="4513519021"/><nd ref="4513519022"/><nd ref="4513519023"/><nd ref="4513519024"/><nd ref="4513519025"/><nd ref="4513519026"/><nd ref="4513519027"/><nd ref="4513519028"/><nd ref="4513519029"/><nd ref="4513519030"/><nd ref="4513519031"/><nd ref="4513519032"/><nd ref="4513519033"/><nd ref="4513519034"/><nd ref="4513519035"/><nd ref="4513519036"/><nd ref="4513519037"/><nd ref="4513519038"/><nd ref="4513519039"/><nd ref="4513519040"/><nd ref="4513519041"/><nd ref="4513519042"/><nd ref="4513519043"/><nd ref="4513519044"/><nd ref="4513519045"/><nd ref="4513519046"/><nd ref="4513519047"/><nd ref="4513519048"/><nd ref="4513519049"/><nd ref="4513519050"/><nd ref="4513519051"/><nd ref="4513519052"/><nd ref="4513519053"/><nd ref="4513519054"/><nd ref="4513519055"/><nd ref="1848136111"/><nd ref="4513519056"/><nd ref="4513519057"/><nd ref="4513519058"/><nd ref="4513519059"/><nd ref="4513519060"/><nd ref="4513519061"/><nd ref="4513519062"/><nd ref="4513519063"/><nd ref="4513519064"/><nd ref="4513519065"/><nd ref="4513519066"/><nd ref="4513519067"/><nd ref="4513519068"/><nd ref="4513519069"/><nd ref="4513519070"/><nd ref="4513519071"/><nd ref="4513519072"/><nd ref="4513519073"/><nd ref="4513519074"/><nd ref="4513519075"/><nd ref="4513519076"/><nd ref="1848136112"/><nd ref="4513519077"/><nd ref="4513519078"/><nd ref="4513519079"/><nd ref="4513519080"/><nd ref="4513519081"/><nd ref="4513519082"/><nd ref="4513519083"/><nd ref="1848136126"/><nd ref="4513518900"/><nd ref="4513518899"/><nd ref="4513518898"/><nd ref="4513518897"/><nd ref="4513518896"/><nd ref="4513519088"/><nd ref="4513519087"/><nd ref="4513519086"/><nd ref="4513519085"/><nd ref="4513519084"/><nd ref="3888827484"/><nd ref="3888827483"/><nd ref="3888827482"/><nd ref="3888827481"/><nd ref="3888827480"/><nd ref="3888827478"/><nd ref="3888827477"/><nd ref="3888827475"/><nd ref="3888827474"/><nd ref="3888827472"/><nd ref="3888827471"/><nd ref="3888827470"/><tag k="name" v="Thoubal River"/><tag k="waterway" v="river"/></way>
 <way id="662336202"><nd ref="6200763961"/><nd ref="6200763960"/><nd ref="10265686108"/><nd ref="6200763959"/><nd ref="6200763958"/><nd ref="6200763957"/><nd ref="10265686107"/><nd ref="10265686106"/><nd ref="6200763956"/><nd ref="10265686105"/><nd ref="6200763955"/><nd ref="10561628967"/><nd ref="10561628966"/><nd ref="6200763954"/><nd ref="6200763953"/><nd ref="6200763952"/><nd ref="10561628965"/><nd ref="6200763951"/><nd ref="10561628964"/><nd ref="6200763950"/><nd ref="6200763949"/><nd ref="10561628963"/><nd ref="6200763948"/><nd ref="10561628962"/><nd ref="6200763947"/><nd ref="10561703157"/><nd ref="10561661706"/><nd ref="10561628961"/><nd ref="6200763946"/><nd ref="10561628960"/><nd ref="6200763945"/><nd ref="10561628959"/><nd ref="6200763944"/><nd ref="6200763943"/><nd ref="10561661704"/><nd ref="6200763942"/><nd ref="6200763941"/><nd ref="10561628958"/><nd ref="10561628957"/><nd ref="10561628956"/><nd ref="6200763940"/><nd ref="10561628955"/><nd ref="6200763939"/><nd ref="10561660250"/><nd ref="10561528527"/><nd ref="10561628953"/><nd ref="6200763938"/><nd ref="10561628954"/><nd ref="10561548130"/><nd ref="6200763937"/><nd ref="10561660230"/><nd ref="10561615321"/><nd ref="6200763936"/><nd ref="10561660228"/><nd ref="10561583318"/><nd ref="6200763935"/><nd ref="10561583316"/><nd ref="6200763934"/><nd ref="6200763933"/><nd ref="10561583317"/><nd ref="10561628985"/><nd ref="6200763932"/><nd ref="10561660225"/><nd ref="10561583319"/><nd ref="10561628982"/><nd ref="10561628981"/><nd ref="10561583335"/><nd ref="10561628978"/><nd ref="6200763931"/><nd ref="10561583340"/><nd ref="10561628979"/><nd ref="10561583359"/><nd ref="10561548150"/><nd ref="6200763930"/><nd ref="6200763929"/><nd ref="10561548159"/><nd ref="10562004577"/><nd ref="10561548161"/><nd ref="10564415402"/><nd ref="10561548160"/><nd ref="10564435217"/><nd ref="10564484707"/><nd ref="10564435389"/><nd ref="10564415401"/><nd ref="10564435392"/><nd ref="6200763928"/><nd ref="10564435404"/><nd ref="10564415354"/><nd ref="10564643272"/><nd ref="10564327294"/><nd ref="6200763927"/><nd ref="10564415330"/><nd ref="6200763926"/><nd ref="6221899447"/><nd ref="10564478833"/><nd ref="6200763925"/><nd ref="10564403156"/><nd ref="6200763924"/><nd ref="6200763923"/><nd ref="6200763922"/><nd ref="6200763921"/><nd ref="6200763920"/><nd ref="9676188136"/><nd ref="6200763919"/><nd ref="6200763918"/><nd ref="6200763917"/><nd ref="9676271533"/><nd ref="9676244081"/><nd ref="6200763916"/><nd ref="9676098028"/><nd ref="6200763915"/><nd ref="9676161997"/><nd ref="9676098029"/><nd ref="6200763914"/><nd ref="9676312865"/><nd ref="9676098030"/><nd ref="9676098031"/><nd ref="6200763913"/><nd ref="9676098034"/><nd ref="9676098033"/><nd ref="9676098032"/><nd ref="9676098035"/><nd ref="6233955869"/><nd ref="6200763912"/><nd ref="6233955806"/><nd ref="9676098036"/><nd ref="6200763911"/><nd ref="9676098038"/><nd ref="9676098037"/><nd ref="6200763910"/><nd ref="6233955811"/><nd ref="6200763909"/><nd ref="6233955812"/><nd ref="6200763908"/><nd ref="9676312379"/><nd ref="9676708460"/><nd ref="6200763907"/><nd ref="9676410608"/><nd ref="9676253798"/><nd ref="9676253795"/><nd ref="9676410614"/><nd ref="9676253671"/><nd ref="9676332343"/><nd ref="9676427173"/><nd ref="6200763906"/><nd ref="9676332322"/><nd ref="9676393151"/><nd ref="9676253809"/><nd ref="6200763905"/><nd ref="6200763904"/><nd ref="6200763903"/><nd ref="9676554657"/><nd ref="9676554647"/><nd ref="9676554660"/><nd ref="9676180496"/><nd ref="9676554711"/><nd ref="6200763902"/><nd ref="6200763901"/><nd ref="6200763900"/><nd ref="9676554700"/><nd ref="9676554669"/><nd ref="6200763899"/><nd ref="9676554679"/><nd ref="9676564920"/><nd ref="9676564925"/><nd ref="9676564932"/><nd ref="9676564927"/><nd ref="6200763898"/><nd ref="9676649100"/><nd ref="9676654600"/><nd ref="9676679749"/><nd ref="9676708454"/><nd ref="9676682923"/><nd ref="9676679742"/><nd ref="6200763897"/><nd ref="9676679751"/><nd ref="9676654597"/><nd ref="9676564936"/><nd ref="9676633096"/><nd ref="9676633095"/><nd ref="6200763896"/><nd ref="6200763895"/><nd ref="6200763894"/><nd ref="6200763893"/><nd ref="9676633094"/><nd ref="9676633093"/><nd ref="9676633092"/><nd ref="9676633091"/><nd ref="9676633090"/><nd ref="5045166062"/><tag k="highway" v="secondary"/></way>
 <way id="662336203"><nd ref="6200763966"/><nd ref="6200763965"/><nd ref="6200763964"/><nd ref="6200763963"/><nd ref="6200763962"/><nd ref="6200763966"/><tag k="leisure" v="pitch"/></way>
 <way id="664704885"><nd ref="6221801686"/><nd ref="6221801685"/><nd ref="10561721150"/><nd ref="6221801584"/><nd ref="6221801583"/><nd ref="10316451537"/><nd ref="6221801582"/><nd ref="10561732286"/><nd ref="6221801581"/><nd ref="6221801580"/><nd ref="10316451536"/><nd ref="6221801579"/><nd ref="10316451535"/><nd ref="6221801578"/><nd ref="10316451534"/><nd ref="10316714730"/><nd ref="6221801577"/><nd ref="10316647614"/><nd ref="6221801576"/><nd ref="10316451533"/><nd ref="6221801575"/><nd ref="10316518306"/><nd ref="6221801574"/><nd ref="10316451532"/><nd ref="6221801573"/><nd ref="6221801572"/><nd ref="10316451538"/><nd ref="6221801571"/><nd ref="10316451531"/><nd ref="10316451530"/><nd ref="6221801570"/><nd ref="10316451529"/><nd ref="10316451528"/><nd ref="6221801569"/><nd ref="10316451527"/><nd ref="10316451526"/><nd ref="10316451525"/><nd ref="6221801568"/><nd ref="6221801567"/><nd ref="10316490167"/><nd ref="6221801566"/><nd ref="10316451524"/><nd ref="6221801565"/><nd ref="10316451523"/><nd ref="6221801564"/><nd ref="10316451522"/><nd ref="6221801563"/><nd ref="10316690444"/><nd ref="10316451521"/><nd ref="6221801562"/><nd ref="10316451519"/><nd ref="10316451520"/><nd ref="6221801561"/><nd ref="10316690483"/><nd ref="10316451518"/><nd ref="10316451412"/><nd ref="6221801560"/><nd ref="10316451517"/><nd ref="6221801559"/><nd ref="10316451516"/><nd ref="10316451515"/><nd ref="6221801558"/><nd ref="10316685515"/><nd ref="9784572253"/><nd ref="6221801557"/><nd ref="10316451514"/><nd ref="6221801551"/><nd ref="10316451512"/><nd ref="10316451513"/><nd ref="6221801550"/><nd ref="10316451511"/><nd ref="6221801549"/><nd ref="6221801548"/><nd ref="10316132841"/><nd ref="10316175753"/><nd ref="10316175758"/><nd ref="6221801547"/><tag k="highway" v="tertiary"/></way>
@@ -3218,10 +3228,10 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 <way id="1122432918"><nd ref="10265749545"/><nd ref="10265686104"/><tag k="highway" v="trunk_link"/></way>
 <way id="1122432919"><nd ref="569041866"/><nd ref="10265749509"/><tag k="highway" v="trunk_link"/></way>
 <way id="1122432920"><nd ref="10265749511"/><nd ref="10265749510"/><tag k="highway" v="trunk_link"/></way>
-<way id="1122432923"><nd ref="569041747"/><nd ref="6221801686"/><nd ref="569041748"/><nd ref="569041749"/><nd ref="10265749543"/><nd ref="569041750"/><nd ref="569041753"/><nd ref="569041754"/><nd ref="10561721110"/><nd ref="569041756"/><tag k="highway" v="trunk"/></way>
-<way id="1122432924"><nd ref="569041756"/><nd ref="10265749542"/><nd ref="10265749541"/><nd ref="10265749540"/><nd ref="10265749539"/><nd ref="10265686103"/><nd ref="10265749538"/><nd ref="10265686102"/><nd ref="10265749537"/><nd ref="10265749536"/><nd ref="10265749535"/><nd ref="10265749534"/><nd ref="10265686104"/><nd ref="10561703145"/><nd ref="10265749533"/><nd ref="10265749532"/><nd ref="10265749531"/><nd ref="6200763961"/><nd ref="10265749530"/><nd ref="10265749529"/><nd ref="10265749528"/><nd ref="10265749527"/><nd ref="10265749526"/><nd ref="10265749509"/><nd ref="10265749525"/><nd ref="10561845214"/><nd ref="10265749524"/><nd ref="10265749510"/><nd ref="10265749523"/><nd ref="10265749522"/><nd ref="10265749521"/><nd ref="10561981278"/><nd ref="10265749520"/><nd ref="10265749519"/><nd ref="10265749518"/><nd ref="10265749517"/><nd ref="10561981298"/><nd ref="10265749515"/><nd ref="10561984484"/><nd ref="10265749514"/><nd ref="10562002632"/><nd ref="10265749513"/><nd ref="10316502371"/><nd ref="10265749512"/><nd ref="10265749557"/><tag k="highway" v="trunk"/></way>
-<way id="1122439075"><nd ref="10265769221"/><nd ref="10316585490"/><nd ref="2458531633"/><tag k="highway" v="trunk"/></way>
-<way id="1122439077"><nd ref="10265769221"/><nd ref="10265789872"/><nd ref="10265789873"/><nd ref="10265789874"/><nd ref="10265789875"/><nd ref="10316585460"/><nd ref="10265789876"/><nd ref="10265789877"/><nd ref="10265789871"/><nd ref="10265789878"/><nd ref="10265789879"/><nd ref="10265789880"/><nd ref="10265789881"/><nd ref="10316490166"/><nd ref="10265789882"/><nd ref="10265789883"/><nd ref="10265789884"/><nd ref="10265789885"/><nd ref="10265789886"/><nd ref="10265789887"/><nd ref="10265789888"/><nd ref="10560821310"/><nd ref="10265789889"/><nd ref="10265789890"/><nd ref="10265789891"/><nd ref="10265789892"/><nd ref="10265789893"/><nd ref="10265789894"/><nd ref="10265789895"/><nd ref="10265789869"/><nd ref="10265789896"/><nd ref="10265789870"/><nd ref="10265789897"/><nd ref="10265789898"/><nd ref="10265789899"/><nd ref="10265789900"/><nd ref="10265789901"/><nd ref="10265789902"/><nd ref="10265789903"/><nd ref="10265789904"/><nd ref="10265789905"/><nd ref="10265789906"/><nd ref="10265789907"/><nd ref="10265789908"/><nd ref="10265802309"/><nd ref="10265802310"/><nd ref="10265802311"/><nd ref="10265802312"/><nd ref="10265802313"/><nd ref="10265802314"/><nd ref="10265802315"/><nd ref="10265802316"/><nd ref="10265789867"/><nd ref="10265802317"/><nd ref="10265802318"/><nd ref="10265789868"/><nd ref="10265802319"/><nd ref="10265789865"/><nd ref="10542749711"/><nd ref="10265802320"/><nd ref="10542759631"/><nd ref="10542759634"/><nd ref="10265802321"/><nd ref="10542749710"/><nd ref="10265802322"/><nd ref="10265802323"/><nd ref="10265789863"/><nd ref="10265802324"/><nd ref="10265789864"/><nd ref="10265802325"/><nd ref="10265802326"/><nd ref="10265802327"/><nd ref="10542749719"/><nd ref="10317006453"/><nd ref="10265802328"/><nd ref="10265802329"/><nd ref="10265802330"/><nd ref="10265802331"/><nd ref="10265802332"/><nd ref="10265789862"/><nd ref="10265802333"/><nd ref="10265789861"/><nd ref="12732485650"/><nd ref="12732485661"/><nd ref="12732485663"/><tag k="highway" v="trunk"/></way>
+<way id="1122432923"><nd ref="569041747"/><nd ref="6221801686"/><nd ref="569041748"/><nd ref="569041749"/><nd ref="10265749543"/><nd ref="569041750"/><nd ref="569041753"/><nd ref="569041754"/><nd ref="10561721110"/><nd ref="569041756"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="1122432924"><nd ref="569041756"/><nd ref="10265749542"/><nd ref="10265749541"/><nd ref="10265749540"/><nd ref="10265749539"/><nd ref="10265686103"/><nd ref="10265749538"/><nd ref="10265686102"/><nd ref="10265749537"/><nd ref="10265749536"/><nd ref="10265749535"/><nd ref="10265749534"/><nd ref="10265686104"/><nd ref="10561703145"/><nd ref="10265749533"/><nd ref="10265749532"/><nd ref="10265749531"/><nd ref="6200763961"/><nd ref="10265749530"/><nd ref="10265749529"/><nd ref="10265749528"/><nd ref="10265749527"/><nd ref="10265749526"/><nd ref="10265749509"/><nd ref="10265749525"/><nd ref="10561845214"/><nd ref="10265749524"/><nd ref="10265749510"/><nd ref="10265749523"/><nd ref="10265749522"/><nd ref="10265749521"/><nd ref="10561981278"/><nd ref="10265749520"/><nd ref="10265749519"/><nd ref="10265749518"/><nd ref="10265749517"/><nd ref="10561981298"/><nd ref="10265749515"/><nd ref="10561984484"/><nd ref="10265749514"/><nd ref="10562002632"/><nd ref="10265749513"/><nd ref="10316502371"/><nd ref="10265749512"/><nd ref="10265749557"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="1122439075"><nd ref="10265769221"/><nd ref="10316585490"/><nd ref="2458531633"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
+<way id="1122439077"><nd ref="10265769221"/><nd ref="10265789872"/><nd ref="10265789873"/><nd ref="10265789874"/><nd ref="10265789875"/><nd ref="10316585460"/><nd ref="10265789876"/><nd ref="10265789877"/><nd ref="10265789871"/><nd ref="10265789878"/><nd ref="10265789879"/><nd ref="10265789880"/><nd ref="10265789881"/><nd ref="10316490166"/><nd ref="10265789882"/><nd ref="10265789883"/><nd ref="10265789884"/><nd ref="10265789885"/><nd ref="10265789886"/><nd ref="10265789887"/><nd ref="10265789888"/><nd ref="10560821310"/><nd ref="10265789889"/><nd ref="10265789890"/><nd ref="10265789891"/><nd ref="10265789892"/><nd ref="10265789893"/><nd ref="10265789894"/><nd ref="10265789895"/><nd ref="10265789869"/><nd ref="10265789896"/><nd ref="10265789870"/><nd ref="10265789897"/><nd ref="10265789898"/><nd ref="10265789899"/><nd ref="10265789900"/><nd ref="10265789901"/><nd ref="10265789902"/><nd ref="10265789903"/><nd ref="10265789904"/><nd ref="10265789905"/><nd ref="10265789906"/><nd ref="10265789907"/><nd ref="10265789908"/><nd ref="10265802309"/><nd ref="10265802310"/><nd ref="10265802311"/><nd ref="10265802312"/><nd ref="10265802313"/><nd ref="10265802314"/><nd ref="10265802315"/><nd ref="10265802316"/><nd ref="10265789867"/><nd ref="10265802317"/><nd ref="10265802318"/><nd ref="10265789868"/><nd ref="10265802319"/><nd ref="10265789865"/><nd ref="10542749711"/><nd ref="10265802320"/><nd ref="10542759631"/><nd ref="10542759634"/><nd ref="10265802321"/><nd ref="10542749710"/><nd ref="10265802322"/><nd ref="10265802323"/><nd ref="10265789863"/><nd ref="10265802324"/><nd ref="10265789864"/><nd ref="10265802325"/><nd ref="10265802326"/><nd ref="10265802327"/><nd ref="10542749719"/><nd ref="10317006453"/><nd ref="10265802328"/><nd ref="10265802329"/><nd ref="10265802330"/><nd ref="10265802331"/><nd ref="10265802332"/><nd ref="10265789862"/><nd ref="10265802333"/><nd ref="10265789861"/><nd ref="12732485650"/><nd ref="12732485661"/><nd ref="12732485663"/><tag k="highway" v="trunk"/><tag k="ref" v="NH102"/></way>
 <way id="1128412071"><nd ref="10316451559"/><nd ref="10316451558"/><nd ref="10316451557"/><nd ref="10316451556"/><nd ref="10316451555"/><nd ref="10316451553"/><nd ref="10316451552"/><nd ref="10316451551"/><nd ref="10316451550"/><nd ref="10316451549"/><nd ref="10316451548"/><nd ref="10316685540"/><nd ref="10316451547"/><nd ref="10316451546"/><nd ref="10316451545"/><nd ref="10316714752"/><nd ref="10316451544"/><nd ref="10316451543"/><nd ref="10316451542"/><nd ref="10316714746"/><nd ref="10316451541"/><nd ref="10316714726"/><nd ref="10316451540"/><nd ref="10316451539"/><nd ref="10316451538"/><tag k="highway" v="unclassified"/></way>
 <way id="1128418358"><nd ref="10316518306"/><nd ref="10316518305"/><nd ref="10316518304"/><nd ref="10316518303"/><nd ref="10316518302"/><nd ref="10316518301"/><nd ref="10316518300"/><nd ref="10316518299"/><nd ref="10316518298"/><nd ref="10316518297"/><nd ref="10316518296"/><nd ref="10316518295"/><nd ref="10316518294"/><nd ref="10316518293"/><nd ref="10316518292"/><nd ref="10316518291"/><nd ref="10316518290"/><nd ref="10316518289"/><nd ref="10316518288"/><nd ref="10316518287"/><nd ref="10316518286"/><nd ref="10316518285"/><nd ref="10316518284"/><nd ref="10316518283"/><nd ref="10316518255"/><nd ref="10316518282"/><nd ref="10316518273"/><nd ref="10316518309"/><nd ref="10316518281"/><nd ref="10316518280"/><nd ref="10316518279"/><nd ref="10316518278"/><nd ref="10316518277"/><nd ref="10316518276"/><nd ref="10316518275"/><nd ref="10316518274"/><nd ref="10316518272"/><nd ref="10316518271"/><nd ref="10316518270"/><nd ref="10316518269"/><nd ref="10316518268"/><nd ref="10316518267"/><nd ref="10316518266"/><nd ref="10316518265"/><nd ref="10316518264"/><tag k="highway" v="residential"/></way>
 <way id="1128418359"><nd ref="10316451529"/><nd ref="10316518308"/><nd ref="10316518307"/><nd ref="10316518294"/><tag k="highway" v="residential"/></way>
@@ -3389,7 +3399,13 @@ function parseOSM(text) {
   const tagsOf = el => { const t = {}; for (const c of el.children) if (c.nodeName === 'tag') t[c.getAttribute('k')] = c.getAttribute('v'); return t; };
   const live = el => el.getAttribute('visible') !== 'false';
   const nodes = new Map();
-  for (const n of root.getElementsByTagName('node')) if (live(n)) nodes.set(n.getAttribute('id'), [+n.getAttribute('lon'), +n.getAttribute('lat')]);
+  const named = []; // named places and landmarks, for tour captions
+  for (const n of root.getElementsByTagName('node')) {
+    if (!live(n)) continue;
+    const ll = [+n.getAttribute('lon'), +n.getAttribute('lat')];
+    nodes.set(n.getAttribute('id'), ll);
+    if (n.firstElementChild) { const t = tagsOf(n); if (t.name) named.push({ t, ll }); }
+  }
   const ways = new Map();
   for (const w of root.getElementsByTagName('way')) {
     if (!live(w)) continue;
@@ -3415,7 +3431,7 @@ function parseOSM(text) {
     }
   }
   if (!nodes.size || !(bounds.maxlat > bounds.minlat) || !(bounds.maxlon > bounds.minlon)) throw new Error('That file has no map points in it.');
-  return { nodes, ways, rels, bounds };
+  return { nodes, ways, rels, bounds, named };
 }
 
 // ---------- geometry helpers (x = metres east, y = metres north) ----------
@@ -3515,7 +3531,13 @@ function collect(osm, proj) {
     return out;
   };
   const ring = refs => { const p = pts(refs); if (!p) return null; p.pop(); return p.length >= 3 ? p : null; };
-  const f = { buildings: [], greens: [], waters: [], roads: [], rivers: [] };
+  const f = { buildings: [], greens: [], waters: [], roads: [], rivers: [], pois: [], places: [] };
+  const nameOf = t => t['name:en'] || t.name || '';
+  const LANDMARK = ['amenity', 'shop', 'tourism', 'leisure', 'historic', 'office', 'building'];
+  for (const { t, ll } of osm.named) {
+    if (t.place) f.places.push({ name: nameOf(t), place: t.place, p: proj(ll) });
+    else if (LANDMARK.some(k => t[k])) f.pois.push({ name: nameOf(t), p: proj(ll) });
+  }
   const addArea = (t, polys) => {
     if (!polys.length) return;
     if (isBuilding(t)) f.buildings.push({ t, polys });
@@ -3525,11 +3547,18 @@ function collect(osm, proj) {
   for (const w of osm.ways.values()) {
     const t = w.tags, r = w.refs;
     const closed = r.length >= 4 && r[0] === r[r.length - 1];
-    if (closed && !t.highway) { const o = ring(r); if (o) addArea(t, [{ outer: o, holes: [] }]); }
-    if (t.highway && ROAD_W[t.highway.replace('_link', '')] && t.area !== 'yes') {
-      const p = pts(r); if (p) f.roads.push({ p, w: parseLength(t.width) || ROAD_W[t.highway.replace('_link', '')], major: MAJOR.has(t.highway.replace('_link', '')) });
+    if (closed && !t.highway) {
+      const o = ring(r);
+      if (o) {
+        addArea(t, [{ outer: o, holes: [] }]);
+        if (nameOf(t) && ['amenity', 'shop', 'tourism', 'leisure', 'historic', 'building'].some(k => t[k]))
+          f.pois.push({ name: nameOf(t), p: [o.reduce((s, q) => s + q[0], 0) / o.length, o.reduce((s, q) => s + q[1], 0) / o.length] });
+      }
     }
-    if (RIVER_W[t.waterway]) { const p = pts(r); if (p) f.rivers.push({ p, w: parseLength(t.width) || RIVER_W[t.waterway] }); }
+    if (t.highway && ROAD_W[t.highway.replace('_link', '')] && t.area !== 'yes') {
+      const p = pts(r); if (p) f.roads.push({ p, w: parseLength(t.width) || ROAD_W[t.highway.replace('_link', '')], major: MAJOR.has(t.highway.replace('_link', '')), name: nameOf(t) || t.ref || '' });
+    }
+    if (RIVER_W[t.waterway]) { const p = pts(r); if (p) f.rivers.push({ p, w: parseLength(t.width) || RIVER_W[t.waterway], name: nameOf(t) }); }
   }
   for (const rel of osm.rels) {
     if (rel.tags.type !== 'multipolygon') continue;
@@ -3662,6 +3691,8 @@ function build(text) {
   const [x1, y1] = proj([osm.bounds.maxlon, osm.bounds.maxlat]);
   const rect = { x0, y0, x1, y1 }, W = x1 - x0, H = y1 - y0, size = Math.max(W, H);
   const f = collect(osm, proj);
+  if (tour) endTour(false);
+  mapInfo = { f, rect, W, H, size };
 
   if (city) { city.traverse(o => { o.geometry?.dispose(); }); scene.remove(city); }
   city = new THREE.Group();
@@ -4039,6 +4070,308 @@ function toggleNight() {
 $('night').addEventListener('click', toggleNight);
 window.__night = () => ({ on: nightOn, mix: nightMix, lit: litShown, cap: windowCap, ...(night?.counts || {}) }); // for automated checks
 
+// ---------- Tour ----------
+// Which street the tour drops down to. Leave both empty to choose automatically: the named street
+// nearest the centre, ending just past the closest named landmark on it.
+// Example: street: 'NH102', landmark: 'Shija Clinic'
+const TOUR = { street: '', landmark: '', length: 20, eye: 6, follow: 180 };
+const T_STREET = [8.8, 14.6]; // seconds spent following the street (about 30 m/s)
+let mapInfo = null, tour = null;
+
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function resample(p, step) { // points every `step` metres along a line
+  const out = [p[0].slice()];
+  let need = step;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i], b = p[i + 1], L = dist2(a, b);
+    let pos = 0;
+    while (L - pos >= need) { pos += need; out.push([a[0] + (b[0] - a[0]) * pos / L, a[1] + (b[1] - a[1]) * pos / L]); need = step; }
+    need -= L - pos;
+  }
+  return out;
+}
+function smoothPath(pts, k) { // moving average over ±k points: takes the corners off the street line
+  return pts.map((p, i) => {
+    let x = 0, y = 0, n = 0;
+    for (let j = Math.max(0, i - k); j <= Math.min(pts.length - 1, i + k); j++) { x += pts[j][0]; y += pts[j][1]; n++; }
+    return [x / n, y / n];
+  });
+}
+function roadChains(roads) { // join the pieces of each named road into one long line
+  const same = (a, b) => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
+  const groups = new Map();
+  roads.forEach((r, i) => { const key = r.name || '#' + i; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(r); });
+  const out = [];
+  for (const [key, list] of groups) {
+    const pend = list.map(r => r.p.slice()), major = list.some(r => r.major);
+    while (pend.length) {
+      let c = pend.shift();
+      for (let grown = true; grown;) {
+        grown = false;
+        for (let i = 0; i < pend.length; i++) {
+          const q = pend[i], e = c[c.length - 1];
+          if (same(e, q[0])) c = c.concat(q.slice(1));
+          else if (same(e, q[q.length - 1])) c = c.concat(q.slice(0, -1).reverse());
+          else if (same(c[0], q[q.length - 1])) c = q.slice(0, -1).concat(c);
+          else if (same(c[0], q[0])) c = q.slice(1).reverse().concat(c);
+          else continue;
+          pend.splice(i, 1); grown = true; break;
+        }
+      }
+      out.push({ name: key.startsWith('#') ? '' : key, major, pts: smoothPath(resample(c, 5), 6) });
+    }
+  }
+  return out;
+}
+function segHit(a, b, c, d) { // do segments ab and cd cross?
+  const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0];
+  if (Math.abs(den) < 1e-9) return false;
+  const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+}
+
+function chooseStreet() {
+  const { f, rect, size } = mapInfo, M = 25, STEP = 5;
+  const inside = p => p && p[0] > rect.x0 + M && p[0] < rect.x1 - M && p[1] > rect.y0 + M && p[1] < rect.y1 - M;
+  const nearest = (p, pts) => pts.reduce((b, q, i) => { const d = dist2(p, q); return d < b.d ? { d, i } : b; }, { d: Infinity, i: 0 });
+  let chains = roadChains(f.roads).filter(c => c.pts.length > 30);
+  const want = TOUR.street.trim().toLowerCase();
+  if (want) { const m = chains.filter(c => c.name.toLowerCase().includes(want)); if (m.length) chains = m; }
+  // a run of points from index `start` in direction `dir`, long enough for L metres plus the look-ahead, all inside the map
+  const runFrom = (c, start, dir, L) => {
+    const n = Math.ceil((L + 80) / STEP) + 1, run = [];
+    for (let k = 0; k < n; k++) { const p = c.pts[start + dir * k]; if (!inside(p)) return null; run.push(p); }
+    return run;
+  };
+  const lengths = [TOUR.follow, 150, 120];
+  // prefer the direction that leads toward the centre, so the final climb already faces the city
+  const towardCentre = (tr, L) => Math.hypot(...tr.run[Math.round(L / STEP)]) - Math.hypot(...tr.run[0]);
+
+  // 1. a landmark on a street: the one asked for, else the named landmark nearest the centre
+  const lw = TOUR.landmark.trim().toLowerCase();
+  const pois = f.pois.filter(o => lw ? o.name.toLowerCase().includes(lw) : Math.hypot(o.p[0], o.p[1]) < size * 0.45)
+    .sort((a, b) => Math.hypot(a.p[0], a.p[1]) - Math.hypot(b.p[0], b.p[1]));
+  for (const poi of pois) {
+    const options = chains.map(c => ({ c, ...nearest(poi.p, c.pts) })).filter(o => o.d < 80).sort((a, b) => a.d - b.d);
+    for (const o of options) for (const L of lengths) {
+      // end the stretch 40 m past the landmark
+      const tries = [1, -1].map(dir => ({ dir, start: o.i - dir * Math.round((L - 40) / STEP) }))
+        .map(tr => ({ ...tr, run: runFrom(o.c, tr.start, tr.dir, L) })).filter(tr => tr.run)
+        .sort((a, b) => towardCentre(a, L) - towardCentre(b, L));
+      if (tries.length) return { run: tries[0].run, L, name: o.c.name, major: o.c.major, landmark: poi };
+    }
+  }
+  // 2. otherwise the street through the centre, named and main roads first
+  const ranked = chains.map(c => ({ c, ...nearest([0, 0], c.pts) }))
+    .sort((a, b) => (a.d + (a.c.name ? 0 : 300) + (a.c.major ? 0 : 150)) - (b.d + (b.c.name ? 0 : 300) + (b.c.major ? 0 : 150)));
+  for (const o of ranked) for (const L of lengths) {
+    const tries = [1, -1].map(dir => ({ dir, start: o.i - dir * Math.round(L / STEP) })) // end the stretch at the centre
+      .map(tr => ({ ...tr, run: runFrom(o.c, tr.start, tr.dir, L) })).filter(tr => tr.run)
+      .sort((a, b) => towardCentre(a, L) - towardCentre(b, L));
+    if (tries.length) return { run: tries[0].run, L, name: o.c.name, major: o.c.major };
+  }
+  // 3. no usable street: a straight line through the centre
+  const L = Math.min(TOUR.follow, mapInfo.W * 0.4);
+  return { run: Array.from({ length: Math.ceil((L + 80) / STEP) + 1 }, (_, k) => [-L / 2 + k * STEP, 0]), L, name: '', major: false };
+}
+
+function monotone(ts, vs) { // smooth curve through the keyframes that never overshoots them (no dips below street level)
+  const n = ts.length, d = [], m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((vs[i + 1] - vs[i]) / (ts[i + 1] - ts[i]));
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) continue;
+    const h0 = ts[i] - ts[i - 1], h1 = ts[i + 1] - ts[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+    m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]);
+  }
+  return t => {
+    if (t <= ts[0]) return vs[0];
+    if (t >= ts[n - 1]) return vs[n - 1];
+    let i = 0; while (t > ts[i + 1]) i++;
+    const h = ts[i + 1] - ts[i], u = (t - ts[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * vs[i] + (u3 - 2 * u2 + u) * h * m[i] + (3 * u2 - 2 * u3) * vs[i + 1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+
+function planTour() {
+  const { f, size } = mapInfo, st = chooseStreet(), STEP = 5;
+  const at = s => { const k = Math.min(st.run.length - 1, s / STEP), i = Math.floor(k), j = Math.min(st.run.length - 1, i + 1), u = k - i;
+    return [st.run[i][0] + (st.run[j][0] - st.run[i][0]) * u, st.run[i][1] + (st.run[j][1] - st.run[i][1]) * u]; };
+  const unit = (a, b) => { const l = dist2(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const S0 = at(0), SL = at(st.L), d0 = unit(S0, at(40)), dE = unit(at(st.L - 40), SL);
+  const off = (p, d, k, h) => [p[0] + d[0] * k, p[1] + d[1] * k, h];
+  const [ts0, ts1] = T_STREET, E = TOUR.eye;
+  const keys = [ // [time, camera position, look-at point]; positions are [east, north, height] in metres
+    [0, off(S0, d0, -size * 0.6, size * 0.6), [0, 0, 0]],                                     // high above the city
+    [3.6, off(S0, d0, -size * 0.32, size * 0.27), [S0[0] / 2, S0[1] / 2, 0]],                 // gliding toward the centre
+    [7.0, off(S0, d0, -120, 55), off(S0, d0, 130, 4)],                                         // dropping between the buildings
+  ];
+  for (let i = 0; i <= 5; i++) {                                                               // following the street
+    const s = st.L * i / 5, p = at(s), q = at(s + 60);
+    keys.push([ts0 + (ts1 - ts0) * i / 5, [p[0], p[1], E], [q[0], q[1], 3.5]]);
+  }
+  keys.push([16.4, off(SL, dE, 25, 70), off(SL, dE, 260, 0)]);                                 // rising
+  keys.push([TOUR.length, [-dE[0] * size * 0.55, -dE[1] * size * 0.55, size * 0.5], [dE[0] * size * 0.05, dE[1] * size * 0.05, 0]]); // last wide view
+  const ts = keys.map(k => k[0]);
+  const track = (which, axis) => monotone(ts, keys.map(k => k[which][axis]));
+
+  // captions: one for each place the camera passes
+  const place = (f.places.slice().sort((a, b) => Math.hypot(...a.p) - Math.hypot(...b.p))[0] || {}).name || 'the city';
+  const Place = place[0].toUpperCase() + place.slice(1);
+  const street = st.name || (st.major ? 'the main road' : 'a side street');
+  const caps = [
+    { t: 0, text: `Above ${place}` },
+    { t: 3.6, text: `Gliding toward the centre of ${place}` },
+    { t: 6.6, text: `Down to street level on ${street}` },
+    { t: ts0, text: `Along ${street}` }
+  ];
+  const events = [], seen = new Set();
+  const others = roadChains(f.roads).filter(c => c.name && c.name !== st.name);
+  const iEnd = Math.round(st.L / STEP);
+  for (let i = 0; i < iEnd; i++) {
+    const t = ts0 + (ts1 - ts0) * i / iEnd, a = st.run[i], b = st.run[i + 1];
+    for (const o of f.pois) if (!seen.has('p' + o.name) && dist2(a, o.p) < 70) { seen.add('p' + o.name); events.push({ t, text: `Passing ${o.name}` }); }
+    for (const r of f.rivers) if (r.name && !seen.has('r' + r.name) && r.p.some((q, k) => k && segHit(a, b, r.p[k - 1], q))) { seen.add('r' + r.name); events.push({ t, text: `Crossing ${r.name}` }); }
+    for (const c of others) if (!seen.has('s' + c.name) && c.pts.some((q, k) => k && segHit(a, b, c.pts[k - 1], q))) { seen.add('s' + c.name); events.push({ t, text: `Crossing ${c.name}` }); }
+  }
+  let last = ts0;
+  for (const e of events) { const t = Math.max(e.t, last + 1.6); if (t > ts1 + 0.4) break; caps.push({ t, text: e.text }); last = t; }
+  caps.push({ t: Math.max(15.2, last + 1.6), text: `Rising over ${place}` }, { t: 18.2, text: `${Place} from above` });
+
+  return { pos: [0, 1, 2].map(a => track(1, a)), tgt: [0, 1, 2].map(a => track(2, a)), caps, street: st.name, landmark: st.landmark?.name || '' };
+}
+
+function applyTour(t) {
+  const P = tour.pos.map(fn => fn(t)), Q = tour.tgt.map(fn => fn(t));
+  camera.position.set(P[0], Math.max(2.5, P[2]), -P[1]);
+  camera.lookAt(Q[0], Q[2], -Q[1]);
+  tour.target = [Q[0], Q[2], -Q[1]];
+}
+function startTour(record = false) {
+  if (!mapInfo) return;
+  if (tour) endTour(false);
+  tour = { ...planTour(), t0: performance.now(), record };
+  window.__tourPlan = { street: tour.street, landmark: tour.landmark, captions: tour.caps.map(c => c.text) }; // for automated checks
+  controls.enabled = false;
+  $('tour').textContent = '■ Stop tour';
+  applyTour(0);
+}
+function endTour(finished) {
+  const t = tour;
+  tour = null;
+  if (t.target) controls.target.set(...t.target);
+  controls.enabled = true;
+  controls.update();
+  $('tour').textContent = 'Tour';
+  if (t.record && rec) {
+    if (finished) rec.stopAt = performance.now() + 600; // hold the last view for a moment, then stop
+    else { rec.discard = true; rec.recorder.stop(); }
+  }
+  if (finished) setTimeout(() => { if (!tour) showCaption(''); }, 2500); else showCaption('');
+}
+function tickTour(now) {
+  const t = (now - tour.t0) / 1000;
+  applyTour(Math.min(t, TOUR.length));
+  let text = '';
+  for (const c of tour.caps) if (c.t <= t) text = c.text;
+  showCaption(text);
+  if (t >= TOUR.length) endTour(true);
+}
+
+// captions at the bottom (also drawn into the recorded video)
+let capState = { text: '', at: 0 }, capTimer = 0;
+function showCaption(text) {
+  if (capState.text === text) return;
+  capState = { text, at: performance.now() };
+  const el = $('caption');
+  clearTimeout(capTimer);
+  el.classList.remove('on');
+  if (!text) return;
+  capTimer = setTimeout(() => { el.textContent = text; el.classList.add('on'); }, el.textContent ? 250 : 0);
+}
+function flash(text) {
+  showCaption(text);
+  setTimeout(() => { if (capState.text === text && !tour) showCaption(''); }, 4000);
+}
+
+// ---------- Record ----------
+const canRecord = typeof MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream;
+// in the Claude artifact viewer files are saved through its downloads capability; opened as a plain file, the browser downloads them
+const getDownloads = () => (window.claude && typeof window.claude.use === 'function')
+  ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve('browser');
+let rec = null, lastVideo = null;
+if (!canRecord) $('record').hidden = true;
+setTimeout(() => getDownloads().then(d => { if (!d) { $('record').hidden = true; $('save').hidden = true; } }), 0); // no way to save here: hide Record
+
+function startRecording() {
+  if (!canRecord || rec) return;
+  const types = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mime = types.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const src = renderer.domElement, w = Math.min(1920, Math.round(Math.min(src.width, src.height * 16 / 9) / 2) * 2);
+  const out = document.createElement('canvas');
+  out.width = w; out.height = Math.round(w * 9 / 16 / 2) * 2;
+  let recorder;
+  try { recorder = new MediaRecorder(out.captureStream(30), { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 10e6 }); }
+  catch (e) { flash('This browser cannot record video.'); return; }
+  const r = { recorder, out, ctx: out.getContext('2d'), chunks: [], discard: false, stopAt: 0 };
+  recorder.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+  recorder.onstop = () => {
+    rec = null;
+    $('record').textContent = '● Record'; $('record').disabled = false; $('record').classList.remove('rec');
+    if (r.discard || !r.chunks.length) return;
+    const type = recorder.mimeType || mime || 'video/webm';
+    lastVideo = { blob: new Blob(r.chunks, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
+    window.__lastVideo = { size: lastVideo.blob.size, type, ext: lastVideo.ext }; // for automated checks
+    $('save').hidden = false;
+    saveVideo();
+  };
+  rec = r;
+  recorder.start(500);
+  $('record').textContent = '● Recording…'; $('record').disabled = true; $('record').classList.add('rec');
+  startTour(true);
+}
+function drawRecordingFrame(now) {
+  const { ctx, out } = rec, src = renderer.domElement, k = out.width / out.height;
+  let cw = src.width, ch = cw / k;
+  if (ch > src.height) { ch = src.height; cw = ch * k; }
+  ctx.drawImage(src, (src.width - cw) / 2, (src.height - ch) / 2, cw, ch, 0, 0, out.width, out.height);
+  if (capState.text) { // the caption, burnt into the video
+    ctx.globalAlpha = Math.min(1, (now - capState.at) / 400);
+    const fs = Math.round(out.height * 0.032);
+    ctx.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const tw = ctx.measureText(capState.text).width, ph = fs * 2, pw = tw + fs * 2.2, x = (out.width - pw) / 2, y = out.height * 0.9 - ph;
+    ctx.fillStyle = 'rgba(18,26,36,0.74)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, pw, ph, ph / 2) : ctx.rect(x, y, pw, ph); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(capState.text, out.width / 2, y + ph / 2 + fs * 0.05);
+    ctx.globalAlpha = 1;
+  }
+  if (rec.stopAt && now >= rec.stopAt) { rec.stopAt = 0; rec.recorder.stop(); }
+}
+async function saveVideo() {
+  if (!lastVideo) return;
+  const filename = `thoubal-tour.${lastVideo.ext}`;
+  const d = await getDownloads();
+  if (!d) { flash('Saving files is not available in this view.'); return; }
+  if (d === 'browser') {
+    const url = URL.createObjectURL(lastVideo.blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    flash(`Video saved as ${filename}`);
+    return;
+  }
+  try { await d.save({ filename, data: lastVideo.blob }); flash(`Video saved as ${filename}`); }
+  catch (e) {
+    const code = e && e.code;
+    flash(code === 'declined' ? 'Not saved. Press Save video to try again.'
+      : code === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser to save the video.'
+      : code === 'rate_limited' ? 'A save is already waiting. Try again in a moment.'
+      : 'Could not save the video. Press Save video to try again.');
+  }
+}
+$('tour').addEventListener('click', () => { if (tour) endTour(false); else startTour(false); });
+$('record').addEventListener('click', startRecording);
+$('save').addEventListener('click', saveVideo);
+
 // ---------- Play / Replay ----------
 function setBuilt(n) { shown = n; $('built').textContent = n.toLocaleString(); }
 function stopPlayback() { // show the finished city
@@ -4098,7 +4431,10 @@ let lastFrame = performance.now();
 renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.25, (now - lastFrame) / 1000);
   lastFrame = now;
-  resize(); tick(); updateNight(dt, now); controls.update(); renderer.render(scene, camera);
+  resize(); tick(); updateNight(dt, now);
+  if (tour) tickTour(now); else controls.update();
+  renderer.render(scene, camera);
+  if (rec) drawRecordingFrame(now); // must run right after render, while the frame is still in the canvas
 });
 }
 </script>
