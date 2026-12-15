@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thoubal 3D</title>
-<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Press Play to watch the city build itself: main roads draw first, then buildings rise in a wave from the centre with a live building counter. Drag to turn and scroll to zoom, like a 3D city map or an architect's site model.">
+<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Press Play to watch the city build itself: main roads draw first, then buildings rise in a wave from the centre with a live building counter, and Night turns the sky to dusk and dark with lit windows, street lights and glowing screens. Drag to turn and scroll to zoom, like a 3D city map or an architect's site model.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light}
@@ -26,9 +26,10 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 #built{display:block;font-size:36px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 #counter span{font-size:13px;color:#4b5661}
 #phase{display:block;font-size:13px;color:#2f6fa8;min-height:1.45em}
-#play{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);min-height:48px;padding:0 28px;border:0;border-radius:999px;background:#26313b;color:#fff;font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 16px rgba(30,45,60,.25);cursor:pointer}
-#play:hover{background:#34424f}
-#play:focus-visible{outline:3px solid #6aa7dc;outline-offset:3px}
+#controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px}
+#controls button{min-height:48px;padding:0 24px;white-space:nowrap;border:0;border-radius:999px;background:#26313b;color:#fff;font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 16px rgba(30,45,60,.25);cursor:pointer}
+#controls button:hover{background:#34424f}
+#controls button:focus-visible{outline:3px solid #6aa7dc;outline-offset:3px}
 @media(max-width:520px){#card{padding:10px 12px}h1{font-size:17px}#count{font-size:22px}.hide-sm{display:none}#counter{top:auto;bottom:84px;min-width:0;padding:8px 12px}#built{font-size:26px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -46,7 +47,7 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
   <p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </div>
 <div id="counter"><b id="built">0</b><span>buildings</span><small id="phase"></small></div>
-<button id="play" type="button">▶ Play</button>
+<div id="controls"><button id="play" type="button">▶ Play</button><button id="night" type="button" aria-pressed="false">Night</button></div>
 
 <script type="text/plain" id="osm-data"><?xml version="1.0" encoding="UTF-8"?>
 <osm version="0.6">
@@ -3600,7 +3601,8 @@ controls.screenSpacePanning = false;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.zoomToCursor = true; // scroll zooms toward the point under the mouse
 
-scene.add(new THREE.HemisphereLight(0xf4f8fd, 0xd6ccb8, 1.7));
+const hemi = new THREE.HemisphereLight(0xf4f8fd, 0xd6ccb8, 1.7);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4e4, 1.9);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -3608,6 +3610,8 @@ sun.shadow.bias = -0.0003;
 sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
 
+const buildingMat = rises(new THREE.MeshStandardMaterial({ color: C.building, roughness: 0.85, metalness: 0 }), 'rise');
+const edgeMat = rises(new THREE.LineBasicMaterial({ color: C.edge, transparent: true, opacity: 0.55 }), 'rise-edges');
 const flatMat = color => new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, side: THREE.DoubleSide });
 let city = null;
 
@@ -3696,7 +3700,7 @@ function build(text) {
     }
     if (!geoms.length) { stats.failed++; continue; }
     const o = b.polys[0].outer;
-    items.push({ geoms, h: hgt.h, cx: o.reduce((s, p) => s + p[0], 0) / o.length, cy: o.reduce((s, p) => s + p[1], 0) / o.length });
+    items.push({ geoms, polys: b.polys, h: hgt.h, cx: o.reduce((s, p) => s + p[0], 0) / o.length, cy: o.reduce((s, p) => s + p[1], 0) / o.length });
     stats.built++;
     if (hgt.from === 'map') stats.fromMap++; else stats[hgt.kind]++;
   }
@@ -3714,14 +3718,16 @@ function build(text) {
   }
   buildStarts = items.map(i => i.start).sort((a, b) => a - b);
   if (parts.length) {
-    const m = new THREE.Mesh(mergeGeometries(parts), rises(new THREE.MeshStandardMaterial({ color: C.building, roughness: 0.85, metalness: 0 }), 'rise'));
+    const m = new THREE.Mesh(mergeGeometries(parts), buildingMat);
     m.customDepthMaterial = rises(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'rise-depth');
-    m.castShadow = true; m.receiveShadow = true;
+    m.castShadow = true; m.receiveShadow = true; m.renderOrder = 2;
     city.add(m);
-    city.add(new THREE.LineSegments(mergeGeometries(edges), rises(new THREE.LineBasicMaterial({ color: C.edge, transparent: true, opacity: 0.55 }), 'rise-edges')));
+    const e = new THREE.LineSegments(mergeGeometries(edges), edgeMat); e.renderOrder = 2;
+    city.add(e);
     for (const g of parts) g.dispose();
     for (const g of edges) g.dispose();
   }
+  buildNight(items, f.roads, rect, W, H);
   stopPlayback();
 
   // sun and shadows sized to the area
@@ -3767,6 +3773,271 @@ function showStats(s) {
   $('area').textContent = `Area: ${s.widthKm.toFixed(2)} × ${s.heightKm.toFixed(2)} km (${(s.widthKm / 1.609).toFixed(2)} × ${(s.heightKm / 1.609).toFixed(2)} miles)`;
   $('err').textContent = '';
 }
+
+// ---------- Night ----------
+const NIGHT = {
+  fade: 3,                       // seconds for the sky to go pale blue → pink → deep blue
+  windowsFrom: 1.2, firstBatch: 300, firstBatchBy: 2.4, allBy: 7, // a few hundred first, then thousands
+  maxWindows: 15000, minWindows: 600, slowFrame: 1 / 35 // below ~35 fps, light fewer windows
+};
+const mix3 = (a, b, c, t, out) => t < 0.5 ? out.lerpColors(a, b, t * 2) : out.lerpColors(b, c, t * 2 - 1);
+const col = h => new THREE.Color(h);
+const LOOK = { // [day, dusk, night]
+  sky: [col(C.sky), col(0xf0a5ba), col(0x0d1a38)],
+  hemiSky: [col(0xf4f8fd), col(0xf3c2cf), col(0x5a70b0)], hemiGround: [col(0xd6ccb8), col(0x9a7f86), col(0x141a28)],
+  sun: [col(0xfff4e4), col(0xffb09a), col(0x9db4ff)],
+  building: [col(C.building), col(0x9c8f99), col(0x2a303b)], edge: [col(C.edge), col(0x7d717c), col(0x414a5a)]
+};
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let nightOn = false, nightMix = 0, nightSince = 0, windowCap = NIGHT.maxWindows, litShown = 0, frameAvg = 1 / 60, lastCut = 0;
+let night = null;
+
+const glowTex = (() => { // soft round dot, used for lamps, light pools and the city glow
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const screenCanvas = document.createElement('canvas'); screenCanvas.width = 256; screenCanvas.height = 720; // 5 tiles of 256×144
+const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace;
+const SCREEN_HUES = [195, 320, 28, 150, 262];
+function drawScreens(t) {
+  const g = screenCanvas.getContext('2d');
+  SCREEN_HUES.forEach((hue, i) => {
+    const y0 = i * 144, h = hue + Math.sin(t * 0.4 + i) * 25;
+    const lg = g.createLinearGradient(0, y0, 256, y0 + 144);
+    lg.addColorStop(0, `hsl(${h},90%,56%)`); lg.addColorStop(1, `hsl(${h + 55},85%,42%)`);
+    g.fillStyle = lg; g.fillRect(0, y0, 256, 144);
+    const cx = 150 + Math.sin(t * 0.9 + i) * 70, cy = y0 + 60 + Math.cos(t * 1.3 + i * 2) * 25;
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 75);
+    rg.addColorStop(0, 'rgba(255,255,255,0.9)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, y0, 256, 144);
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.fillRect(18, y0 + 96, 40 + 70 * (0.5 + 0.5 * Math.sin(t * 2 + i)), 12);
+    g.fillRect(18, y0 + 116, 46, 8);
+  });
+  screenTex.needsUpdate = true;
+}
+function appearsAt(mat, key) { // hide a lamp until the build-up animation reaches it
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aReveal;\nuniform float uTime;')
+      .replace('#include <logdepthbuf_vertex>', 'if (uTime < aReveal) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);\n#include <logdepthbuf_vertex>');
+  };
+  mat.customProgramCacheKey = () => key;
+  return mat;
+}
+// drawn with the opaque pass (transparent: false keeps additive blending) after the ground and roads but
+// before the buildings, so walls hide the glow instead of showing an orange band at their base
+const glowMat = (color, extra = {}) => new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: false, opacity: 0,
+  blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, ...extra });
+const signedArea = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildNight(items, roads, rect, W, H) {
+  const size = Math.max(W, H), halfDiag = Math.hypot(W, H) / 2;
+  const group = new THREE.Group(); group.visible = false;
+  city.add(group);
+  night = { group };
+  litShown = 0;
+
+  // windows: a random sample of every window slot on every wall (capped), in random order,
+  // so lighting the first N of them lights N random windows
+  const slots = []; let seen = 0;
+  for (const it of items) {
+    if (it.h < 3) continue;
+    const floors = Math.max(1, Math.floor(it.h / FLOOR + 1e-6));
+    for (const poly of it.polys) {
+      const o = poly.outer, out = signedArea(o) > 0 ? 1 : -1;
+      for (let i = 0; i < o.length; i++) {
+        const p = o[i], q = o[(i + 1) % o.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const n = Math.floor((L - 1) / 3.2); if (n < 1) continue;
+        const ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, nx = uy * out, ny = -ux * out;
+        for (let fl = 0; fl < floors; fl++) for (let k = 0; k < n; k++) {
+          const slot = seen < NIGHT.maxWindows ? seen : Math.floor(Math.random() * (seen + 1));
+          seen++;
+          if (slot >= NIGHT.maxWindows) continue;
+          const s = (k + 0.5) / n * L;
+          slots[slot] = { x: p[0] + ux * s + nx * 0.08, y: p[1] + uy * s + ny * 0.08, z: fl * FLOOR + 1.7, ux, uy, start: it.start };
+        }
+      }
+    }
+  }
+  shuffle(slots);
+  if (slots.length) {
+    const N = slots.length, pos = new Float32Array(N * 18), rgb = new Float32Array(N * 18), st = new Float32Array(N * 6);
+    const warm = [0xffd08a, 0xffc066, 0xffe2ad, 0xffb257, 0xfff0d2].map(col), c = new THREE.Color();
+    slots.forEach((w, i) => {
+      const hw = 0.6, hh = 0.7, dx = w.ux * hw, dy = w.uy * hw;
+      const A = [w.x - dx, w.z - hh, -(w.y - dy)], B = [w.x + dx, w.z - hh, -(w.y + dy)];
+      const Cc = [w.x + dx, w.z + hh, -(w.y + dy)], D = [w.x - dx, w.z + hh, -(w.y - dy)];
+      pos.set([...A, ...B, ...Cc, ...A, ...Cc, ...D], i * 18);
+      c.copy(warm[Math.floor(Math.random() * warm.length)]).multiplyScalar(0.75 + Math.random() * 0.35);
+      for (let v = 0; v < 6; v++) { rgb.set([c.r, c.g, c.b], i * 18 + v * 3); st[i * 6 + v] = w.start; }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    g.setAttribute('aStart', new THREE.BufferAttribute(st, 1));
+    g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, rises(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), 'rise-windows'));
+    m.frustumCulled = false; m.renderOrder = 3;
+    group.add(m);
+    night.windows = m; night.windowTotal = N;
+  }
+
+  // street lights every ~32 m along the main roads, alternating sides
+  const lamps = [];
+  for (const r of roads) {
+    if (!r.major) continue;
+    let s = 16, side = 1;
+    for (let i = 0; i < r.p.length - 1; i++) {
+      const a = r.p[i], b = r.p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 1e-6) continue;
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, off = r.w / 2 + 1.5;
+      for (; s < L; s += 32, side = -side) {
+        const x = a[0] + ux * s - uy * off * side, y = a[1] + uy * s + ux * off * side;
+        if (x > rect.x0 && x < rect.x1 && y > rect.y0 && y < rect.y1) lamps.push([x, y]);
+      }
+      s -= L;
+    }
+  }
+  if (lamps.length) {
+    const reveal = lamps.map(([x, y]) => MAIN_ROADS.start + MAIN_ROADS.len * Math.min(1, Math.hypot(x, y) / halfDiag));
+    const hg = new THREE.BufferGeometry();
+    hg.setAttribute('position', new THREE.Float32BufferAttribute(lamps.flatMap(([x, y]) => [x, 8, -y]), 3));
+    hg.setAttribute('aReveal', new THREE.Float32BufferAttribute(reveal, 1));
+    night.lampHeads = new THREE.Points(hg, appearsAt(new THREE.PointsMaterial({ color: 0xffdcaa, size: 7, sizeAttenuation: false, map: glowTex,
+      transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), 'lamp-heads'));
+    const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
+    const pools = new THREE.InstancedMesh(pg, appearsAt(glowMat(0xffa95e), 'lamp-pools'), lamps.length);
+    const mtx = new THREE.Matrix4();
+    lamps.forEach(([x, y], i) => pools.setMatrixAt(i, mtx.makeScale(24, 1, 24).setPosition(x, Y.major + 0.3, -y)));
+    pg.setAttribute('aReveal', new THREE.InstancedBufferAttribute(new Float32Array(reveal), 1));
+    night.lampPools = pools; pools.renderOrder = 1;
+    group.add(night.lampHeads, pools);
+  }
+
+  // red lights on the tallest towers (45 m and up), shown once the tower has finished rising
+  const towers = items.filter(it => it.h >= 45).sort((a, b) => b.h - a.h).slice(0, 60);
+  if (towers.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(towers.flatMap(t => [t.cx, t.h + 1.5, -t.cy]), 3));
+    g.setAttribute('aReveal', new THREE.Float32BufferAttribute(towers.map(t => t.start + RISE), 1));
+    night.red = new THREE.Points(g, appearsAt(new THREE.PointsMaterial({ color: 0xff2a1f, size: 11, sizeAttenuation: false, map: glowTex,
+      transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), 'red-lights'));
+    group.add(night.red);
+  }
+
+  // downtown = volume-weighted centre of the buildings (or the map centre)
+  let vx = 0, vy = 0, vt = 0;
+  for (const it of items) { it.area = Math.abs(signedArea(it.polys[0].outer)); const v = it.area * it.h; vx += it.cx * v; vy += it.cy * v; vt += v; }
+  const dc = vt ? [vx / vt, vy / vt] : [0, 0];
+
+  // soft warm glow over the centre of the map: a haze in the air plus a pool on the ground
+  night.glow = [];
+  const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff9d5c, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+  haze.scale.set(size * 1.1, size * 0.32, 1); haze.position.set(0, size * 0.16, 0); // bottom edge at ground level, so it never cuts into the map
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glowMat(0xffa15a));
+  pool.scale.set(Math.min(W, H) * 0.9, 1, Math.min(W, H) * 0.9); pool.renderOrder = 1; pool.position.set(0, 1.5, 0);
+  group.add(haze, pool);
+  night.glow.push({ mat: haze.material, max: 0.45 }, { mat: pool.material, max: 0.5 });
+
+  // 5 bright screens: the biggest buildings near downtown, on their longest wall
+  const near = items.filter(it => it.h >= 6 && Math.hypot(it.cx - dc[0], it.cy - dc[1]) < size * 0.3);
+  const pick = (near.length >= 5 ? near : items.filter(it => it.h >= 6)).sort((a, b) => b.area * b.h - a.area * a.h).slice(0, 5);
+  if (pick.length) {
+    const pos = [], uv = [], st = [];
+    pick.forEach((it, i) => {
+      const o = it.polys[0].outer, out = signedArea(o) > 0 ? 1 : -1;
+      // the longest wall, preferring walls that face the starting camera (south-east)
+      let best = null;
+      for (let k = 0; k < o.length; k++) {
+        const p = o[k], q = o[(k + 1) % o.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (L < 1e-6) continue;
+        const facing = ((q[1] - p[1]) / L * out * 0.46 + (q[0] - p[0]) / L * out * 0.89); // outward normal · (0.46 E, -0.89 N)
+        const score = L * (1.2 + facing);
+        if (!best || score > best.score) best = { p, q, L, score };
+      }
+      const { p, q, L } = best, ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, nx = uy * out, ny = -ux * out;
+      const sw = Math.min(L * 0.85, 40), sh = Math.min(sw * 0.5625, it.h * 0.45), yc = it.h - sh / 2 - Math.max(0.8, it.h * 0.06);
+      const mx = (p[0] + q[0]) / 2 + nx * 0.3, my = (p[1] + q[1]) / 2 + ny * 0.3;
+      const rx = -ny, ry = nx; // the viewer's right-hand direction when facing the wall from outside
+      const at = (sx, sy) => [mx + rx * sx * sw / 2, yc + sy * sh / 2, -(my + ry * sx * sw / 2)];
+      const v0 = 1 - (i + 1) / 5, v1 = 1 - i / 5;
+      const BL = at(-1, -1), BR = at(1, -1), TR = at(1, 1), TL = at(-1, 1);
+      pos.push(...BL, ...BR, ...TR, ...BL, ...TR, ...TL);
+      uv.push(0, v0, 1, v0, 1, v1, 0, v0, 1, v1, 0, v1);
+      for (let v = 0; v < 6; v++) st.push(it.start);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('aStart', new THREE.Float32BufferAttribute(st, 1));
+    night.screens = new THREE.Mesh(g, rises(new THREE.MeshBasicMaterial({ map: screenTex, transparent: true, opacity: 0,
+      side: THREE.DoubleSide, toneMapped: false }), 'rise-screens'));
+    group.add(night.screens);
+  }
+  night.counts = { windows: night.windowTotal || 0, lamps: lamps.length, redLights: towers.length, screens: pick.length };
+}
+
+function windowsLitAt(t, total) { // t = seconds since Night was pressed
+  if (t < NIGHT.windowsFrom || !total) return 0;
+  const first = Math.min(NIGHT.firstBatch, total);
+  if (t < NIGHT.firstBatchBy) return Math.round(first * (t - NIGHT.windowsFrom) / (NIGHT.firstBatchBy - NIGHT.windowsFrom));
+  const k = Math.min(1, (t - NIGHT.firstBatchBy) / (NIGHT.allBy - NIGHT.firstBatchBy));
+  return Math.round(first + (total - first) * k * k);
+}
+
+const tmpCol = new THREE.Color();
+let screenClock = 0;
+function updateNight(dt, now) {
+  const target = nightOn ? 1 : 0;
+  if (nightMix === target && !nightOn) return;
+  nightMix = Math.min(1, Math.max(0, nightMix + (nightOn ? dt : -dt) / NIGHT.fade));
+  const m = nightMix;
+  scene.background.copy(mix3(...LOOK.sky, m, tmpCol));
+  scene.fog?.color.copy(scene.background);
+  mix3(...LOOK.hemiSky, m, hemi.color); mix3(...LOOK.hemiGround, m, hemi.groundColor);
+  mix3(...LOOK.sun, m, sun.color);
+  hemi.intensity = lerp(1.7, 0.3, m); sun.intensity = lerp(1.9, 0.3, m);
+  mix3(...LOOK.building, m, buildingMat.color); mix3(...LOOK.edge, m, edgeMat.color);
+  if (!night) return;
+  night.group.visible = m > 0;
+
+  if (night.windows) {
+    const total = Math.min(night.windowTotal, windowCap);
+    const want = nightOn ? windowsLitAt((now - nightSince) / 1000, total) : Math.min(litShown, Math.round(total * m));
+    if (want !== litShown) { litShown = want; night.windows.geometry.setDrawRange(0, litShown * 6); }
+    // keep it smooth: if frames get slow while windows are lit, light fewer of them
+    frameAvg = frameAvg * 0.92 + dt * 0.08;
+    if (nightOn && litShown > NIGHT.minWindows && frameAvg > NIGHT.slowFrame && now - lastCut > 1500) {
+      windowCap = Math.max(NIGHT.minWindows, Math.floor(Math.min(windowCap, night.windowTotal) * 0.7));
+      lastCut = now;
+    }
+  }
+  const lampOn = smooth(0.45, 0.9, m);
+  if (night.lampHeads) { night.lampHeads.material.opacity = lampOn; night.lampPools.material.opacity = 0.55 * lampOn; }
+  if (night.red) night.red.material.opacity = smooth(0.6, 1, m) * (0.15 + 0.85 * Math.pow(Math.max(0, Math.sin(now / 1000 * 2.4)), 4));
+  for (const g of night.glow) g.mat.opacity = g.max * smooth(0.35, 1, m);
+  if (night.screens) {
+    night.screens.material.opacity = smooth(0.55, 1, m);
+    screenClock += dt;
+    if (screenClock > 1 / 24) { drawScreens(now / 1000); screenClock = 0; } // 24 fps is plenty for the screens
+  }
+}
+function toggleNight() {
+  nightOn = !nightOn;
+  if (nightOn) nightSince = performance.now();
+  $('night').textContent = nightOn ? 'Day' : 'Night';
+  $('night').setAttribute('aria-pressed', String(nightOn));
+}
+$('night').addEventListener('click', toggleNight);
+window.__night = () => ({ on: nightOn, mix: nightMix, lit: litShown, cap: windowCap, ...(night?.counts || {}) }); // for automated checks
 
 // ---------- Play / Replay ----------
 function setBuilt(n) { shown = n; $('built').textContent = n.toLocaleString(); }
@@ -3823,7 +4094,12 @@ window.addEventListener('drop', e => { e.preventDefault(); document.body.classLi
 
 resize();
 loadText($('osm-data').textContent);
-renderer.setAnimationLoop(() => { resize(); tick(); controls.update(); renderer.render(scene, camera); });
+let lastFrame = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.25, (now - lastFrame) / 1000);
+  lastFrame = now;
+  resize(); tick(); updateNight(dt, now); controls.update(); renderer.render(scene, camera);
+});
 }
 </script>
 <script>
