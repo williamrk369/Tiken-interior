@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thoubal 3D</title>
-<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Drag to turn the model and scroll to zoom, like a 3D city map or an architect's site model.">
+<meta name="claude:search" content="An interactive 3D model of central Thoubal in Manipur, India, built from OpenStreetMap map data. Building outlines are raised into light grey blocks on a map tile with grey roads, green parks and a blue river under soft daylight. Press Play to watch the city build itself: main roads draw first, then buildings rise in a wave from the centre with a live building counter. Drag to turn and scroll to zoom, like a 3D city map or an architect's site model.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light}
@@ -22,7 +22,14 @@ label.btn:focus-within{outline:3px solid #6aa7dc;outline-offset:2px}
 #err{color:#a1261b;font-size:13px}
 #err:empty{display:none}
 body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
-@media(max-width:520px){#card{padding:10px 12px}h1{font-size:17px}#count{font-size:22px}.hide-sm{display:none}}
+#counter{position:fixed;top:12px;right:12px;min-width:150px;padding:10px 16px;border-radius:12px;text-align:right;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(40,60,80,.14)}
+#built{display:block;font-size:36px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#counter span{font-size:13px;color:#4b5661}
+#phase{display:block;font-size:13px;color:#2f6fa8;min-height:1.45em}
+#play{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);min-height:48px;padding:0 28px;border:0;border-radius:999px;background:#26313b;color:#fff;font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 16px rgba(30,45,60,.25);cursor:pointer}
+#play:hover{background:#34424f}
+#play:focus-visible{outline:3px solid #6aa7dc;outline-offset:3px}
+@media(max-width:520px){#card{padding:10px 12px}h1{font-size:17px}#count{font-size:22px}.hide-sm{display:none}#counter{top:auto;bottom:84px;min-width:0;padding:8px 12px}#built{font-size:26px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -38,6 +45,8 @@ body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
   <p id="err"></p>
   <p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </div>
+<div id="counter"><b id="built">0</b><span>buildings</span><small id="phase"></small></div>
+<button id="play" type="button">▶ Play</button>
 
 <script type="text/plain" id="osm-data"><?xml version="1.0" encoding="UTF-8"?>
 <osm version="0.6">
@@ -3533,6 +3542,48 @@ function collect(osm, proj) {
   return f;
 }
 
+// ---------- build-up animation (all in seconds) ----------
+// main roads draw outward from the centre, then side streets, then buildings rise in a 10 s wave
+const MAIN_ROADS = { start: 0, len: 2.5 }, SIDE_ROADS = { start: 2.0, len: 1.5 };
+const BUILD_START = 3.5, BUILD_SPAN = 10, RISE = 1.4, TOTAL = BUILD_START + BUILD_SPAN;
+const uTime = { value: 1e6 }, uHalfDiag = { value: 1000 }; // 1e6 = finished city
+let buildStarts = [], playing = false, t0 = 0, shown = 0;
+
+function drawsOutward(mat, phase, key) { // hides each road pixel until the wave reaches it
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime, uHalfDiag, uStart: { value: phase.start }, uLen: { value: phase.len } });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uHalfDiag;\nuniform float uStart;\nuniform float uLen;\nvarying float vReveal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvReveal = uStart + uLen * clamp(length(position.xz) / uHalfDiag, 0.0, 1.0);');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying float vReveal;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vReveal > uTime) discard;');
+  };
+  mat.customProgramCacheKey = () => key;
+  return mat;
+}
+const RISE_GLSL = `
+attribute float aStart;
+uniform float uTime;
+float riseAt(float t) {            // ease out with a small overshoot: rises fast, settles softly
+  float x = clamp((t - aStart) / ${RISE.toFixed(2)}, 0.0, 1.0) - 1.0;
+  return 1.0 + 1.9 * x * x * x + 0.9 * x * x;
+}`;
+function rises(mat, key) { // scales each building's height by its own start time
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\n' + RISE_GLSL)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat rs = riseAt(uTime);\ntransformed.y *= rs;\nif (rs <= 0.0) transformed.y -= 5.0;');
+  };
+  mat.customProgramCacheKey = () => key;
+  return mat;
+}
+const withStart = (g, start) => {
+  g.setAttribute('aStart', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(start), 1));
+  return g;
+};
+
 // ---------- three.js scene ----------
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
@@ -3626,33 +3677,52 @@ function build(text) {
   add(flatGeometry(f.greens, Y.green, rect), flatMat(C.green));
   add(flatGeometry(f.waters, Y.water, rect), flatMat(C.water));
   add(ribbonGeometry(f.rivers, Y.water, rect), flatMat(C.water));
-  add(ribbonGeometry(f.roads.filter(r => !r.major), Y.road, rect), flatMat(C.road));
-  add(ribbonGeometry(f.roads.filter(r => r.major), Y.major, rect), flatMat(C.major));
+  add(ribbonGeometry(f.roads.filter(r => !r.major), Y.road, rect), drawsOutward(flatMat(C.road), SIDE_ROADS, 'side-roads'));
+  add(ribbonGeometry(f.roads.filter(r => r.major), Y.major, rect), drawsOutward(flatMat(C.major), MAIN_ROADS, 'main-roads'));
+  uHalfDiag.value = Math.hypot(W, H) / 2;
 
   // buildings: every outline in the file, raised on its exact spot
-  const parts = [], stats = { built: 0, failed: 0, fromMap: 0, house: 0, office: 0, tower: 0 };
+  const items = [], stats = { built: 0, failed: 0, fromMap: 0, house: 0, office: 0, tower: 0 };
   for (const b of f.buildings) {
     const hgt = buildingHeight(b.t);
-    let ok = false;
+    const geoms = [];
     for (const poly of b.polys) {
       try {
         const g = new THREE.ExtrudeGeometry(toShape(poly.outer, poly.holes), { depth: hgt.h, bevelEnabled: false });
         g.rotateX(-Math.PI / 2);
         g.clearGroups();
-        parts.push(g); ok = true;
+        geoms.push(g);
       } catch (e) { /* skip a broken outline */ }
     }
-    if (!ok) { stats.failed++; continue; }
+    if (!geoms.length) { stats.failed++; continue; }
+    const o = b.polys[0].outer;
+    items.push({ geoms, h: hgt.h, cx: o.reduce((s, p) => s + p[0], 0) / o.length, cy: o.reduce((s, p) => s + p[1], 0) / o.length });
     stats.built++;
     if (hgt.from === 'map') stats.fromMap++; else stats[hgt.kind]++;
   }
+  // start time: half from distance to the centre (the wave), half from height rank (small first, tallest last)
+  const heights = [...new Set(items.map(i => i.h))].sort((a, b) => a - b);
+  const rank = new Map(heights.map((h, i) => [h, heights.length > 1 ? i / (heights.length - 1) : 0]));
+  const parts = [], edges = [];
+  for (const it of items) {
+    const dist = Math.min(1, Math.hypot(it.cx, it.cy) / uHalfDiag.value);
+    it.start = BUILD_START + (BUILD_SPAN - RISE) * (0.5 * dist + 0.5 * rank.get(it.h));
+    for (const g of it.geoms) {
+      parts.push(withStart(g, it.start));
+      edges.push(withStart(new THREE.EdgesGeometry(g, 25), it.start));
+    }
+  }
+  buildStarts = items.map(i => i.start).sort((a, b) => a - b);
   if (parts.length) {
-    const g = mergeGeometries(parts);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.building, roughness: 0.85, metalness: 0 }));
+    const m = new THREE.Mesh(mergeGeometries(parts), rises(new THREE.MeshStandardMaterial({ color: C.building, roughness: 0.85, metalness: 0 }), 'rise'));
+    m.customDepthMaterial = rises(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'rise-depth');
     m.castShadow = true; m.receiveShadow = true;
     city.add(m);
-    city.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), new THREE.LineBasicMaterial({ color: C.edge, transparent: true, opacity: 0.55 })));
+    city.add(new THREE.LineSegments(mergeGeometries(edges), rises(new THREE.LineBasicMaterial({ color: C.edge, transparent: true, opacity: 0.55 }), 'rise-edges')));
+    for (const g of parts) g.dispose();
+    for (const g of edges) g.dispose();
   }
+  stopPlayback();
 
   // sun and shadows sized to the area
   sun.position.set(size * 0.45, size * 0.9, size * 0.55);
@@ -3698,6 +3768,35 @@ function showStats(s) {
   $('err').textContent = '';
 }
 
+// ---------- Play / Replay ----------
+function setBuilt(n) { shown = n; $('built').textContent = n.toLocaleString(); }
+function stopPlayback() { // show the finished city
+  playing = false;
+  uTime.value = 1e6;
+  setBuilt(buildStarts.length);
+  $('phase').textContent = '';
+}
+function play() {
+  playing = true;
+  t0 = performance.now();
+  uTime.value = 0;
+  setBuilt(0);
+  $('play').textContent = '↻ Replay';
+}
+function tick() {
+  if (!playing) return;
+  const t = (performance.now() - t0) / 1000;
+  uTime.value = t;
+  let n = shown;
+  while (n < buildStarts.length && buildStarts[n] <= t) n++;
+  if (n !== shown) setBuilt(n);
+  const phase = t < SIDE_ROADS.start ? 'Drawing main roads…' : t < BUILD_START ? 'Drawing streets…' : t < TOTAL ? 'Raising buildings…' : '';
+  if ($('phase').textContent !== phase) $('phase').textContent = phase;
+  if (t >= TOTAL) stopPlayback();
+}
+$('play').addEventListener('click', play);
+window.__play = play; // used by automated checks
+
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) {
@@ -3724,7 +3823,7 @@ window.addEventListener('drop', e => { e.preventDefault(); document.body.classLi
 
 resize();
 loadText($('osm-data').textContent);
-renderer.setAnimationLoop(() => { resize(); controls.update(); renderer.render(scene, camera); });
+renderer.setAnimationLoop(() => { resize(); tick(); controls.update(); renderer.render(scene, camera); });
 }
 </script>
 <script>
