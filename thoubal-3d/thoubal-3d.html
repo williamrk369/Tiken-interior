@@ -21,6 +21,15 @@ label.btn:focus-within{outline:3px solid #6aa7dc;outline-offset:2px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #err{color:#a1261b;font-size:13px}
 #err:empty{display:none}
+#cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#cardHead h1{margin:0}
+#cardToggle{flex:none;border:1px solid #c9d1d9;background:#fff;color:#1f2a35;border-radius:8px;padding:4px 10px;font:600 13px/1.2 inherit;cursor:pointer}
+#cardToggle:hover{background:#f1f4f7}
+#cardToggle:focus-visible{outline:2px solid #3f86c8;outline-offset:2px}
+#card.closed{width:auto;padding:8px 10px 8px 14px}
+#card.closed #cardBody{display:none}
+#card:not(.closed) #cardMini{display:none}
+#cardMini{margin:2px 0 0;font-size:11px}
 body.drag #card{outline:3px dashed #3f86c8;outline-offset:4px}
 #counter{position:fixed;top:12px;right:12px;min-width:150px;padding:10px 16px;border-radius:12px;text-align:right;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(40,60,80,.14)}
 #built{display:block;font-size:36px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -101,8 +110,10 @@ body.placing #view{cursor:crosshair}
 <body>
 <template id="ui">
 <canvas id="view" tabindex="0" aria-label="3D model of the map area. Drag to turn, scroll to zoom, right-drag to move."></canvas>
-<div id="card">
-  <h1>Thoubal, Manipur</h1>
+<div id="card" class="closed">
+  <div id="cardHead"><h1>Thoubal, Manipur</h1><button id="cardToggle" type="button" aria-expanded="false" aria-controls="cardBody">Info ▾</button></div>
+  <p class="small" id="cardMini">© OpenStreetMap · Google Open Buildings · Microsoft Bing Maps</p>
+  <div id="cardBody">
   <p><span id="count">…</span><span id="countLabel">Loading the 3D engine…</span></p>
   <p class="small" id="detail"></p>
   <p class="small" id="area"></p>
@@ -113,6 +124,7 @@ body.placing #view{cursor:crosshair}
   <p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
   <p class="small" id="credit" hidden>Building outlines: <a href="https://sites.research.google/open-buildings/">Google Open Buildings</a> (CC BY 4.0)</p>
   <p class="small" id="photoCredit" hidden>Aerial photo © Microsoft Bing Maps. Building heights and wall colours are estimates.</p>
+  </div>
 </div>
 <div id="counter"><b id="built">0</b><span>buildings</span><small id="phase"></small></div>
 <div id="tags" aria-label="Listing price tags"></div>
@@ -9458,6 +9470,15 @@ function tick() {
 }
 $('play').addEventListener('click', play);
 window.__play = play; // used by automated checks
+// the info card starts folded so it does not cover the map; the choice is remembered on this device
+function setCardOpen(open) {
+  $('card').classList.toggle('closed', !open);
+  $('cardToggle').textContent = open ? 'Hide ▴' : 'Info ▾';
+  $('cardToggle').setAttribute('aria-expanded', String(open));
+  try { localStorage.setItem('thoubal3d-card', open ? 'open' : 'closed'); } catch (e) { /* no storage here */ }
+}
+$('cardToggle').addEventListener('click', () => setCardOpen($('card').classList.contains('closed')));
+try { if (localStorage.getItem('thoubal3d-card') === 'open') setCardOpen(true); } catch (e) { /* no storage here */ }
 window.__cam = (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }; // for automated checks
 
 function resize() {
