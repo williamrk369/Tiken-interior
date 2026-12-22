@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furlong cigarettes</title>
+<meta name="description" content="Furlong cigarettes: one blend in three lengths. For adults aged 21 and over.">
+<meta name="rating" content="adult">
+<style>
+  @font-face { font-family: Inter; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  /* Tokens from ../DESIGN.md. The three pack colours belong to the product, not the interface. */
+  :root {
+    --primary: #0066cc; --primary-focus: #0071e3; --primary-on-dark: #2997ff;
+    --ink: #1d1d1f; --ink-80: #333; --muted-on-dark: #ccc;
+    --canvas: #fff; --parchment: #f5f5f7; --hairline: #e0e0e0;
+    --tile-1: #272729; --tile-2: #2a2a2c; --tile-3: #252527;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+    --nav: 44px; --bar: 56px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding: var(--nav) 0 72px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; padding-bottom: var(--bar); background: var(--canvas); color: var(--ink); font: 400 17px/1.47 var(--font); letter-spacing: -.374px; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, dl, dd, ul, fieldset { margin: 0; padding: 0; border: 0; }
+  img, svg { display: block; }
+  a { color: var(--primary); text-underline-offset: .18em; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 3px; }
+  .dark :focus-visible { outline-color: var(--primary-on-dark); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .mark { fill: none; stroke: currentColor; stroke-width: 1.95; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 22px; border: 1px solid var(--primary); border-radius: 9999px; background: var(--primary); color: #fff; font: inherit; letter-spacing: inherit; text-decoration: none; cursor: pointer; transition: transform .15s; }
+  .btn:active { transform: scale(.95); }
+  .btn.ghost { background: transparent; color: var(--primary); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 24px; }
+
+  /* Navigation */
+  .nav { position: sticky; top: 0; z-index: 20; height: var(--nav); background: #000; color: #fff; }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; height: 100%; max-width: 1024px; margin: 0 auto; padding: 0 22px; }
+  .nav a { color: #fff; text-decoration: none; }
+  .home { display: flex; align-items: center; height: 44px; }
+  .home svg { height: 18px; width: auto; }
+  .links { display: flex; gap: 28px; font-size: 12px; line-height: 1; letter-spacing: -.12px; }
+  .links a { display: flex; align-items: center; height: 44px; }
+  .links a:hover { text-decoration: underline; }
+  .menu { display: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+  .menu svg { margin: auto; }
+
+  /* Tiles */
+  .tile { padding: 80px 22px; text-align: center; overflow: hidden; }
+  .parchment { background: var(--parchment); }
+  .dark { background: var(--tile-1); color: #fff; }
+  .dark.two { background: var(--tile-2); }
+  .dark.three { background: var(--tile-3); }
+  .dark a:not(.btn) { color: var(--primary-on-dark); }
+  h1 { font-size: 56px; font-weight: 600; line-height: 1.07; letter-spacing: -.015em; text-wrap: balance; }
+  h2 { font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -.012em; text-wrap: balance; }
+  .lead { max-width: 25em; margin: 12px auto 0; font-size: 28px; line-height: 1.2; letter-spacing: -.005em; text-wrap: balance; }
+
+  .hero { padding: 64px 0 0; }
+  .hero > h1, .hero > .actions { margin-left: 22px; margin-right: 22px; }
+  .hero .lead { margin-left: auto; margin-right: auto; padding: 0 22px; }
+  .lineup { position: relative; width: min(1240px, 100%, max(660px, (100svh - 330px) * 1.6)); aspect-ratio: 8 / 5; margin: -8px auto 0; }
+  .lineup img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* The box: pinned while the scroll opens the lid */
+  .tile.box { height: 260svh; padding: 0; overflow: clip; }
+  .pin { position: sticky; top: var(--nav); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 48px; max-width: 1024px; height: calc(100svh - var(--nav) - var(--bar)); margin: 0 auto; padding: 0 22px; text-align: left; }
+  .box .lead { margin-left: 0; }
+  .pin canvas { display: block; align-self: end; justify-self: center; height: min(100%, 54vw); aspect-ratio: 1; }
+
+  /* Headlines rise once as they arrive. The health section is left out on purpose: it is always just there. */
+  .js .rise { opacity: 0; transform: translateY(36px); transition: opacity .7s, transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .js .rise.in { opacity: 1; transform: none; }
+  .js .rise + .rise { transition-delay: .08s; }
+
+  /* Length picker */
+  .lengths { text-align: left; }
+  .picker { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 112px; align-items: end; max-width: 980px; margin: 0 auto; }
+  .stage { --u: calc(240px / 55); height: calc(103 * var(--u)); display: flex; align-items: flex-end; }
+  .pack { position: relative; width: calc(55 * var(--u)); height: calc(var(--ph) * var(--u)); background: var(--ground); color: var(--letters); box-shadow: rgba(0, 0, 0, .22) 3px 5px 30px 0; transition: background-color .5s, color .5s; font-family: Inter, sans-serif; }
+  .pack .warn { position: absolute; inset: 0 0 50%; padding: calc(4 * var(--u)); background: #fff; color: #000; font-size: calc(5.4 * var(--u)); font-weight: 700; line-height: 1.16; letter-spacing: -.012em; }
+  .pack::after { content: ""; position: absolute; left: 0; right: 0; top: calc(29.3 * var(--u)); border-top: 1px solid rgba(0, 0, 0, .16); }
+  .pack svg { position: absolute; left: calc(4 * var(--u)); top: calc(50% + 4 * var(--u)); width: calc(47 * var(--u)); height: calc(50% - 13 * var(--u)); }
+  .pack .foot { position: absolute; left: calc(4 * var(--u)); right: calc(4 * var(--u)); bottom: calc(3.6 * var(--u)); display: flex; justify-content: space-between; font-size: calc(2.7 * var(--u)); font-weight: 600; line-height: 1; letter-spacing: 0; }
+
+  .pick .lead { margin: 12px 0 0; text-wrap: pretty; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chip span { display: flex; align-items: center; min-height: 46px; padding: 12px 20px; border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--hairline); font-size: 14px; line-height: 1.43; letter-spacing: -.224px; transition: transform .15s; }
+  .chip input:checked + span { box-shadow: inset 0 0 0 2px var(--primary-focus); font-weight: 600; }
+  .chip input:active + span { transform: scale(.95); }
+  .chip input:focus-visible + span { outline: 2px solid var(--primary-focus); outline-offset: 3px; }
+  .specs { margin-top: 32px; border-top: 1px solid var(--hairline); }
+  .specs div { display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  .specs dd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .pick .note { margin-top: 24px; }
+
+  /* The render is 104 mm wide with the filter end at 2 mm, so positions are plain percentages. */
+  .ruler { position: relative; max-width: 980px; margin: 56px auto 0; }
+  .rod { filter: drop-shadow(2px 4px 9px rgba(0, 0, 0, .22)); }
+  .rod img { width: 100%; height: auto; clip-path: inset(0 calc((102 - var(--len)) / 104 * 100%) 0 0); }
+  .ruler .ticks { width: 100%; height: 22px; margin-top: 10px; stroke: var(--ink); overflow: visible; }
+  .nums { position: relative; height: 22px; font-size: 12px; line-height: 22px; letter-spacing: -.12px; font-variant-numeric: tabular-nums; }
+  .nums span { position: absolute; transform: translateX(-50%); }
+
+  /* Blend */
+  .blend { padding-bottom: 0; }
+  .window { height: clamp(300px, 42vw, 720px); margin: 56px -22px 0; overflow: hidden; }
+  .window img { width: 100%; height: 130%; object-fit: cover; margin-top: calc(clamp(300px, 42vw, 720px) * -.15); }
+  .leaves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; max-width: 980px; margin: 0 auto; padding: 56px 0 80px; text-align: left; }
+  .leaves h3 { font-size: 21px; font-weight: 600; line-height: 1.19; letter-spacing: 0; margin-bottom: 8px; }
+  .leaves p { color: var(--muted-on-dark); }
+
+  /* Health */
+  .health-in { max-width: 980px; margin: 0 auto; text-align: left; }
+  .health h2 { font-size: 56px; line-height: 1.07; letter-spacing: -.015em; max-width: 15em; }
+  .health .lead { margin: 20px 0 0; max-width: 27em; text-wrap: pretty; }
+  .harms { list-style: none; margin-top: 48px; border-top: 1px solid var(--ink); }
+  .harms li { padding: 17px 0; border-bottom: 1px solid var(--hairline); font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+  .quit { margin-top: 48px; max-width: 36em; }
+  .health .actions { justify-content: flex-start; }
+
+  /* Where to buy */
+  .buy p:last-child { margin-top: 32px; color: var(--muted-on-dark); }
+
+  /* Footer */
+  footer { padding: 64px 22px; background: var(--parchment); color: var(--ink-80); }
+  .foot-in { max-width: 980px; margin: 0 auto; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 48px; }
+  .cols h2 { font-size: 14px; line-height: 1.29; letter-spacing: -.224px; }
+  .cols ul { list-style: none; line-height: 2.41; letter-spacing: 0; }
+  .cols a { color: var(--ink-80); text-decoration: none; }
+  .cols a:hover { text-decoration: underline; }
+  .legal { margin-top: 32px; padding-top: 17px; border-top: 1px solid var(--hairline); font-size: 12px; line-height: 1.5; letter-spacing: -.12px; max-width: none; }
+
+  /* Health warning, always on screen */
+  .warning { position: fixed; inset: auto 0 0; z-index: 30; min-height: var(--bar); display: flex; align-items: center; justify-content: center; padding: 8px 22px; background: #fff; border-top: 2px solid #000; color: #000; font-weight: 600; line-height: 1.24; text-align: center; }
+
+  /* Age check */
+  .gate { min-height: calc(100svh - var(--bar)); display: grid; place-items: center; padding: 48px 22px; background: var(--parchment); }
+  .gate-in { width: 100%; max-width: 440px; }
+  .gate .mark { width: 168px; height: auto; margin-bottom: 40px; color: #174634; }
+  .gate h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.012em; }
+  .gate p { margin-top: 12px; text-wrap: pretty; }
+  .dob { display: grid; grid-template-columns: 1fr 1.7fr 1.25fr; gap: 12px; margin-top: 28px; }
+  .dob label { font-size: 14px; line-height: 1.43; letter-spacing: -.224px; }
+  .dob input, .dob select { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 0 16px; border: 1px solid #86868b; border-radius: 9999px; background: #fff; color: var(--ink); font: inherit; letter-spacing: inherit; }
+  .gate .btn { margin-top: 24px; }
+  .gate .error { font-weight: 600; }
+  .gate .small { margin-top: 24px; font-size: 14px; line-height: 1.43; letter-spacing: -.224px; }
+
+  @media (max-width: 1068px) {
+    h1, .health h2 { font-size: 40px; line-height: 1.1; }
+    .picker { gap: 56px; }
+  }
+  @media (max-width: 833px) {
+    .menu { display: block; }
+    .links { position: absolute; top: var(--nav); left: 0; right: 0; display: none; flex-direction: column; gap: 0; padding: 8px 22px 20px; background: #000; font-size: 17px; }
+    .links.open { display: flex; }
+    .tile { padding-top: 64px; padding-bottom: 64px; }
+    .hero, .blend { padding-bottom: 0; }
+    .hero { padding-top: 48px; }
+    .lineup { width: 112%; margin: 8px -6% 0; }
+    .pin { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 16px; padding-top: 48px; text-align: center; }
+    .box .lead { margin-left: auto; }
+    .pin canvas { height: min(100%, 128vw); }
+    /* Pack sits straight under the chips, so a tap and its result share the screen. */
+    .picker { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .pick { display: contents; }
+    .stage { --u: calc(210px / 55); order: 1; justify-content: center; margin-top: 24px; }
+    .specs, .pick .note { order: 2; }
+    .leaves { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 40px 0 64px; }
+    .ruler { margin-top: 48px; }
+    .nums .odd { display: none; }
+  }
+  @media (max-width: 640px) {
+    h1, .health h2 { font-size: 34px; }
+    h2 { font-size: 32px; }
+    .lead { font-size: 21px; line-height: 1.33; }
+    .harms li { font-size: 17px; }
+    .warning { font-size: 14px; letter-spacing: -.224px; }
+    .chips { gap: 8px; }
+    .chip span { padding: 12px 17px; }
+  }
+  @media (max-width: 419px) { h1, .health h2 { font-size: 30px; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before { transition: none !important; }
+    .js .rise { opacity: 1; transform: none; }
+    .tile.box { height: auto; }
+    .pin { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-in">
+    <svg class="mark" data-mark="26" role="img" aria-label="Furlong"></svg>
+    <form id="age" novalidate>
+      <h1>Furlong sells cigarettes.</h1>
+      <p>You need to be <span data-min-age>21</span> or over to come in. Enter your date of birth.</p>
+      <div class="dob">
+        <label>Day<input id="d" inputmode="numeric" autocomplete="bday-day" maxlength="2"></label>
+        <label>Month<select id="m" autocomplete="bday-month"><option value="">Month</option></select></label>
+        <label>Year<input id="y" inputmode="numeric" autocomplete="bday-year" maxlength="4"></label>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn">Check my age</button>
+      <p class="small">Your date of birth is checked in this browser. It isn’t stored or sent anywhere.</p>
+    </form>
+    <div id="refused" hidden>
+      <h1 tabindex="-1">You can’t come in.</h1>
+      <p>This site is only for people aged <span data-min-age>21</span> or over. If you smoke or vape and want to stop, <a href="https://teen.smokefree.gov/">Smokefree Teen</a> can help.</p>
+    </div>
+    <noscript><p>This site needs JavaScript to check your age.</p></noscript>
+  </div>
+</div>
+
+<div id="site" hidden>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="home" href="#top" aria-label="Furlong, top of page"><svg class="mark" data-mark="13"></svg></a>
+      <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="18" height="12" stroke="currentColor" stroke-width="1.4"><path d="M0 2h18M0 10h18"/></svg></button>
+      <nav class="links" id="links" aria-label="Main">
+        <a href="#box">The box</a>
+        <a href="#lengths">Lengths</a>
+        <a href="#blend">The blend</a>
+        <a href="#health">Health</a>
+        <a href="#buy">Where to buy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="tile parchment hero" id="top">
+      <h1 tabindex="-1">One blend. Three lengths.</h1>
+      <p class="lead">Twenty cigarettes to a pack, at 70, 84 or 100 millimetres.</p>
+      <div class="actions">
+        <a class="btn" href="#lengths">Compare lengths</a>
+        <a class="btn ghost" href="#buy">Where to buy</a>
+      </div>
+      <div class="lineup" role="img" aria-label="Three Furlong packs side by side, rising in height: ochre 70, green 84 and oxblood 100. The top half of each is a printed health warning.">
+        <img data-depth="0.02" src="img/pack100-2400.webp" srcset="img/pack100-1200.webp 1200w, img/pack100-2400.webp 2400w" sizes="(max-width: 833px) 112vw, 1000px" width="2400" height="1500" loading="lazy" alt="">
+        <img data-depth="0.07" src="img/pack70-2400.webp" srcset="img/pack70-1200.webp 1200w, img/pack70-2400.webp 2400w" sizes="(max-width: 833px) 112vw, 1000px" width="2400" height="1500" loading="lazy" alt="">
+        <img data-depth="0.13" src="img/pack84-2400.webp" srcset="img/pack84-1200.webp 1200w, img/pack84-2400.webp 2400w" sizes="(max-width: 833px) 112vw, 1000px" width="2400" height="1500" loading="lazy" alt="">
+      </div>
+    </section>
+
+    <section class="tile dark box" id="box">
+      <div class="pin">
+        <div>
+          <h2 class="rise">Seven, six, seven.</h2>
+          <p class="lead rise">Stagger the middle row and twenty cigarettes fit a box 55 millimetres wide.</p>
+        </div>
+        <canvas id="lid" width="1200" height="1200" role="img" aria-label="A Furlong 84 pack opening to show three staggered rows of cork-tipped cigarettes. The printed health warning turns to face you as the lid lifts."></canvas>
+      </div>
+    </section>
+
+    <section class="tile lengths" id="lengths">
+      <div class="picker">
+        <div class="stage" aria-hidden="true">
+          <div class="pack" id="pack">
+            <div class="warn">WARNING:<br><span id="pack-warn"></span></div>
+            <svg class="mark" id="pack-mark" preserveAspectRatio="none"></svg>
+            <div class="foot"><span id="pack-mm"></span><span>20 cigarettes</span></div>
+          </div>
+        </div>
+        <div class="pick">
+          <h2 class="rise">Pick a length.</h2>
+          <p class="lead">The pack grows to fit, and the name on it stretches too.</p>
+          <fieldset class="chips">
+            <legend class="vh">Cigarette length</legend>
+            <label class="chip"><input type="radio" name="len" value="70"><span>Furlong 70</span></label>
+            <label class="chip"><input type="radio" name="len" value="84" checked><span>Furlong 84</span></label>
+            <label class="chip"><input type="radio" name="len" value="100"><span>Furlong 100</span></label>
+          </fieldset>
+          <dl class="specs" aria-live="polite">
+            <div><dt>Cigarette</dt><dd id="s-len"></dd></div>
+            <div><dt>Pack</dt><dd id="s-pack"></dd></div>
+            <div><dt>Cigarettes per pack</dt><dd>20</dd></div>
+          </dl>
+          <p class="note">The blend is the same in all three. No length is safer than another.</p>
+        </div>
+      </div>
+      <div class="ruler" id="ruler" aria-hidden="true">
+        <div class="rod"><img src="img/cigarette-2600.webp" srcset="img/cigarette-1300.webp 1300w, img/cigarette-2600.webp 2600w" sizes="(max-width: 1024px) 96vw, 980px" width="2600" height="260" loading="lazy" alt=""></div>
+        <svg class="ticks" viewBox="0 0 104 22" preserveAspectRatio="none"></svg>
+        <div class="nums"></div>
+      </div>
+    </section>
+
+    <section class="tile dark two blend" id="blend">
+      <h2 class="rise">Virginia, burley, oriental.</h2>
+      <p class="lead rise">Three leaves, cured three ways and cut together.</p>
+      <div class="window"><img data-window src="img/leaf-2400.webp" srcset="img/leaf-1200.webp 1200w, img/leaf-2400.webp 2400w" sizes="100vw" width="2400" height="1350" loading="lazy" alt="A stack of cigarettes seen end-on, showing the cut tobacco in shades of gold and brown."></div>
+      <div class="leaves">
+        <div><h3>Virginia</h3><p>Cured in heated barns for about a week, which turns the leaf gold and keeps its sugar.</p></div>
+        <div><h3>Burley</h3><p>Hung in open barns for several weeks until it dries brown, with almost no sugar left.</p></div>
+        <div><h3>Oriental</h3><p>Small leaves dried in the sun, grown around the eastern Mediterranean and the Black Sea.</p></div>
+      </div>
+    </section>
+
+    <section class="tile health" id="health">
+      <div class="health-in">
+        <h2>There is no safe cigarette.</h2>
+        <p class="lead">Tobacco kills more than 7 million people each year, and no level of exposure is safe, <a href="https://www.who.int/news-room/fact-sheets/detail/tobacco">says the World Health Organization</a>. That includes ours.</p>
+        <ul class="harms">
+          <li>Smoking causes head and neck cancer.</li>
+          <li>Smoking causes COPD, a lung disease that can be fatal.</li>
+          <li>Smoking can cause heart disease and strokes by clogging arteries.</li>
+          <li>Tobacco smoke causes fatal lung disease in nonsmokers.</li>
+          <li>Nicotine is addictive, and every cigarette contains it.</li>
+        </ul>
+        <p class="quit">If you don’t smoke, don’t start. If you do, stopping improves your health at any age, and support makes it more likely to last.</p>
+        <div class="actions">
+          <a class="btn" href="https://www.who.int/activities/quitting-tobacco">Get help quitting</a>
+          <a class="btn ghost" href="https://smokefree.gov/">Smokefree.gov (US)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tile dark three buy" id="buy">
+      <h2 class="rise">Over the counter, with ID.</h2>
+      <p class="lead rise">Furlong is sold in person by licensed tobacconists. We don’t sell online, deliver or give out samples.</p>
+      <!-- Placeholder address: replace before launch. -->
+      <p>Run a licensed shop? Write to <a href="mailto:trade@example.com">trade@example.com</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-in">
+      <div class="cols">
+        <div><h2>Furlong</h2><ul><li><a href="#box">The box</a></li><li><a href="#lengths">Lengths</a></li><li><a href="#blend">The blend</a></li><li><a href="#buy">Where to buy</a></li></ul></div>
+        <div><h2>Health</h2><ul><li><a href="#health">What it does</a></li><li><a href="https://www.who.int/activities/quitting-tobacco">Quitting (WHO)</a></li><li><a href="https://smokefree.gov/">Smokefree.gov</a></li></ul></div>
+      </div>
+      <p class="legal">For adults aged <span data-min-age>21</span> and over. This site sets no cookies and has no tracking.</p>
+    </div>
+  </footer>
+</div>
+
+<p class="warning" id="warning" role="note"></p>
+
+<script>
+(() => {
+  // Change this to the legal age where you sell.
+  const MIN_AGE = 21
+
+  const PACKS = {
+    70: { h: 74, ground: '#d79a24', letters: '#3a1a38', warn: 'Tobacco smoke can harm your children.' },
+    84: { h: 88, ground: '#174634', letters: '#f3b3b4', warn: 'Smoking causes head and neck cancer.' },
+    100: { h: 103, ground: '#671a29', letters: '#a8cce2', warn: 'Smoking causes COPD, a lung disease that can be fatal.' },
+  }
+  const $ = s => document.querySelector(s)
+
+  // The wordmark, drawn at any height. Stems stretch; curves and stroke stay the same.
+  // Same drawing as source/artwork.mjs, which prints it on the packs.
+  function wordmark(h) {
+    const w = 5.9, gap = .95, r = 1.7, a = .975, b = w - a, f = h - a, m = h / 2
+    const arc = (sweep, x, y) => `a${r} ${r} 0 0 ${sweep} ${x * r} ${y * r}`
+    return [
+      `M${w} ${a}H${a}V${h}M${a} ${m}H${w - .7}`,
+      `M${a} 0V${f - r}${arc(0, 1, 1)}H${b - r}${arc(0, 1, -1)}V0`,
+      `M${a} ${h}V${a}H${b - r}${arc(1, 1, 1)}V${m - r}${arc(1, -1, 1)}H${a}M${b - r} ${m}${arc(1, 1, 1)}V${h}`,
+      `M${a} 0V${f}H${w}`,
+      `M${a} ${a + r}${arc(1, 1, -1)}H${b - r}${arc(1, 1, 1)}V${f - r}${arc(1, -1, 1)}H${a + r}${arc(1, -1, -1)}Z`,
+      `M${a} ${h}V${a}H${b - r}${arc(1, 1, 1)}V${h}`,
+      `M${b} ${m - Math.min(3, h * .12)}V${a + r}${arc(0, -1, -1)}H${a + r}${arc(0, -1, 1)}V${f - r}${arc(0, 1, 1)}H${b - r}${arc(0, 1, -1)}V${m}H${w * .46}`,
+    ].map((d, i) => `<path transform="translate(${i * (w + gap)})" d="${d}"/>`).join('')
+  }
+  function drawMark(svg, h) {
+    svg.setAttribute('viewBox', `0 0 47 ${h}`)
+    svg.innerHTML = wordmark(h)
+  }
+  document.querySelectorAll('[data-mark]').forEach(svg => drawMark(svg, +svg.dataset.mark))
+  document.querySelectorAll('[data-min-age]').forEach(el => { el.textContent = MIN_AGE })
+
+  // Warning strip: a different statement each day.
+  const warnings = ['Smoking causes head and neck cancer.', 'Smoking causes COPD, a lung disease that can be fatal.', 'Smoking can cause heart disease and strokes by clogging arteries.', 'Tobacco smoke causes fatal lung disease in nonsmokers.']
+  $('#warning').textContent = 'WARNING: ' + warnings[Math.floor(Date.now() / 864e5) % warnings.length]
+
+  // Scroll motion. The page scrolls natively; the pictures ease towards where the scroll says they should be.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
+  const FRAMES = 28
+  let started = false
+  function startMotion() {
+    if (started) return
+    started = true
+    document.documentElement.classList.add('js')
+
+    const canvas = $('#lid'), ctx = canvas.getContext('2d'), box = $('#box'), lineup = $('.lineup')
+    const layers = [...document.querySelectorAll('[data-depth]')], leaf = $('[data-window]')
+    const frames = Array.from({ length: FRAMES }, () => null)
+    const eased = { hero: 0, lid: 0, leaf: 0 }
+    let drawn = -1, running = false, last = 0
+
+    // Draw the wanted frame, or the nearest one that has arrived.
+    function drawLid(want) {
+      let best = -1
+      frames.forEach((f, i) => { if (f && (best < 0 || Math.abs(i - want) < Math.abs(best - want))) best = i })
+      if (best < 0 || best === drawn) return
+      drawn = best
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(frames[best], 0, 0, canvas.width, canvas.height)
+    }
+    function load(i) {
+      return new Promise(done => {
+        const im = new Image()
+        im.onload = () => { frames[i] = im; wake(); done() }
+        im.onerror = done
+        im.src = `img/lid/${String(i).padStart(2, '0')}.webp`
+      })
+    }
+
+    // Where each picture should be for the current scroll position.
+    function targets() {
+      const vh = innerHeight, b = box.getBoundingClientRect(), l = leaf.parentElement.getBoundingClientRect()
+      const travel = b.height - vh + 100 // 100 px is the nav plus the warning bar
+      return {
+        hero: calm.matches ? 0 : clamp(scrollY, 0, vh * 1.2),
+        // Hold closed for the first tenth of the pin and open for the last quarter, so both can be seen.
+        lid: calm.matches ? 1 : clamp(((44 - b.top) / travel - .1) / .65),
+        leaf: calm.matches ? 0 : clamp((vh - l.top) / (vh + l.height)) * 2 - 1,
+      }
+    }
+    function paint() {
+      layers.forEach(el => { el.style.transform = `translate3d(0, ${(eased.hero * -el.dataset.depth).toFixed(2)}px, 0)` })
+      leaf.style.transform = `translate3d(0, ${(eased.leaf * leaf.parentElement.clientHeight * .14).toFixed(2)}px, 0)`
+      drawLid(Math.round(eased.lid * (FRAMES - 1)))
+    }
+    function tick(t) {
+      const goal = targets(), k = 1 - Math.exp(-Math.min(64, t - last) / 90)
+      last = t
+      let moving = false
+      for (const key in goal) {
+        const gap = goal[key] - eased[key], near = key === 'hero' ? .3 : .001
+        if (Math.abs(gap) > near) { eased[key] += gap * k; moving = true } else eased[key] = goal[key]
+      }
+      paint()
+      running = moving
+      if (moving) requestAnimationFrame(tick)
+    }
+    function wake() {
+      if (running) return
+      running = true
+      last = performance.now() - 16
+      requestAnimationFrame(tick)
+    }
+
+    Object.assign(eased, targets())
+    paint()
+    addEventListener('scroll', wake, { passive: true })
+    addEventListener('resize', wake)
+    calm.addEventListener('change', wake)
+
+    // Last frame first (it is the one that matters if loading is slow), then every fourth, then the rest.
+    const order = [...new Set([FRAMES - 1, 0, ...Array.from({ length: 7 }, (_, i) => i * 4), ...Array(FRAMES).keys()])]
+    if (calm.matches) load(FRAMES - 1)
+    else order.reduce((p, i) => i % 4 && i !== FRAMES - 1 ? p.then(() => load(i)) : (load(i), p), Promise.resolve())
+
+    // Things that happen once, on arrival.
+    const seen = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return
+      seen.unobserve(e.target)
+      if (e.target.id === 'ruler') pick(+$('.chips input:checked').value, !calm.matches, 27)
+      else e.target.classList.add('in')
+    }), { rootMargin: '0px 0px -12% 0px' })
+    document.querySelectorAll('.rise').forEach(el => seen.observe(el))
+    seen.observe($('#ruler'))
+  }
+
+  // Age check. Only the yes/no result is kept, and only until the tab closes.
+  const KEY = 'furlong-age'
+  const remember = v => { try { sessionStorage.setItem(KEY, v) } catch {} }
+  const recall = () => { try { return sessionStorage.getItem(KEY) } catch { return null } }
+  function enter(focus) {
+    $('#gate').hidden = true
+    $('#site').hidden = false
+    startMotion()
+    if (focus) { scrollTo(0, 0); $('#top h1').focus({ preventScroll: true }) }
+    else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }
+  function refuse(focus) {
+    $('#age').hidden = true
+    $('#refused').hidden = false
+    if (focus) $('#refused h1').focus()
+  }
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  $('#m').append(...months.map((n, i) => new Option(n, i + 1)))
+  $('#age').addEventListener('submit', e => {
+    e.preventDefault()
+    const d = +$('#d').value, m = +$('#m').value, y = +$('#y').value, now = new Date()
+    const born = new Date(y, m - 1, d)
+    const real = y >= 1900 && born <= now && born.getFullYear() === y && born.getMonth() === m - 1 && born.getDate() === d
+    if (!real) {
+      $('#error').textContent = 'That isn’t a full date. Enter a day, a month and a four-digit year.'
+      return
+    }
+    const old = new Date(y + MIN_AGE, m - 1, d) <= now
+    remember(old ? 'ok' : 'no')
+    old ? enter(true) : refuse(true)
+  })
+  if (recall() === 'ok') enter(false)
+  else if (recall() === 'no') refuse(false)
+
+  // Mobile menu
+  const menu = $('.menu'), links = $('#links')
+  const toggle = open => { menu.setAttribute('aria-expanded', open); links.classList.toggle('open', open) }
+  menu.addEventListener('click', () => toggle(menu.getAttribute('aria-expanded') !== 'true'))
+  links.addEventListener('click', () => toggle(false))
+  addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { toggle(false); menu.focus() } })
+
+  // Ruler: 0 to 100 mm, starting 2 mm in from the left of the render
+  let ticks = ''
+  for (let i = 0; i <= 100; i++) ticks += `<path vector-effect="non-scaling-stroke" d="M${i + 2} 0V${i % 10 ? (i % 5 ? 7 : 12) : 20}"/>`
+  $('.ticks').innerHTML = ticks
+  $('.nums').innerHTML = Array.from({ length: 11 }, (_, i) => `<span class="${i % 2 ? 'odd' : ''}" style="left:${(i * 10 + 2) / 1.04}%">${i * 10}</span>`).join('')
+
+  // Length picker
+  const now = { len: 84, h: 88 }
+  let frame
+  function draw() {
+    $('#ruler').style.setProperty('--len', now.len)
+    $('#pack').style.setProperty('--ph', now.h)
+    drawMark($('#pack-mark'), now.h / 2 - 13)
+  }
+  // `rollFrom` draws the cigarette out along the ruler from that length.
+  function pick(len, animate, rollFrom) {
+    const p = PACKS[len], from = { ...now, ...(rollFrom && animate && { len: rollFrom }) }, start = performance.now()
+    $('#pack').style.setProperty('--ground', p.ground)
+    $('#pack').style.setProperty('--letters', p.letters)
+    $('#pack-warn').textContent = p.warn
+    $('#pack-mm').textContent = $('#s-len').textContent = `${len} mm`
+    $('#s-pack').textContent = `${p.h} × 55 × 22.5 mm`
+    cancelAnimationFrame(frame)
+    const step = t => {
+      const k = animate ? clamp((t - start) / (rollFrom ? 1100 : 550)) : 1, e = 1 - (1 - k) ** 4
+      now.len = from.len + (len - from.len) * e
+      now.h = from.h + (p.h - from.h) * e
+      draw()
+      if (k < 1) frame = requestAnimationFrame(step)
+    }
+    step(start)
+  }
+  $('.chips').addEventListener('change', e => pick(+e.target.value, !calm.matches))
+  pick(+$('.chips input:checked').value, false)
+})()
+</script>
+</body>
+</html>
