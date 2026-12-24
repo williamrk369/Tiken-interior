@@ -83,3 +83,18 @@ npm run build     # bundles src/ → dist/room.bundle.js
 
 The scene, walls, ceiling and lighting are in `src/main.js`; the procedural materials are in `src/textures.js`. Plan
 dimensions are constants at the top of `src/main.js`, so they are easy to adjust if site measurements change.
+
+---
+
+# Garage – 2 Cars + 2 Motorcycles
+
+**Open `garage.html`** for the 3D view, floor plan with sizes, and materials list. It replaces the old hut beside the house.
+
+| Day | Evening |
+|---|---|
+| ![Garage by day](docs/renders/garage-day.png) | ![Garage in the evening](docs/renders/garage-evening.png) |
+
+- **Size:** 25′ × 20′, **estimated from a site video**. Tape the site before building.
+- **Materials:** concrete floor with brick borders, black iron frame, cement board on a 2′ brick base, single-slope insulated metal roof.
+- **Engineer:** iron sizes and footings are indicative and must be confirmed locally.
+- **To change the size:** edit `WIDTH_FT` and `DEPTH_FT` in `src/garage-plan.js`, then run `npm test` and `npm run build`. The model, drawings and amounts follow; the size written in the page text is edited in `garage.html`.
